@@ -1,0 +1,12 @@
+{% if gambar %}
+<img src="{{ gambar.url }}?v=20261211" class="{{ css_class }}" alt="{{ nama }}" loading="lazy">
+{% else %}
+<div class="foto-placeholder {{ css_class }}" role="img" aria-label="Ilustrasi untuk {{ nama }}"
+     style="background: linear-gradient(135deg, {{ warna1 }} 0%, {{ warna2 }} 130%);">
+  <div class="foto-placeholder__isi">
+    <i class="bi {{ ikon }} foto-placeholder__ikon" aria-hidden="true"></i>
+    <span class="foto-placeholder__nama">{{ nama }}</span>
+    <span class="foto-placeholder__catatan">{{ teks }}</span>
+  </div>
+</div>
+{% endif %}

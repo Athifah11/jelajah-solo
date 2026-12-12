@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load wisata_tags %}
+{% block title %}Berita Wisata | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="halaman-hero halaman-hero--kecil">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb breadcrumb-custom mb-3">
+      <li class="breadcrumb-item"><a href="{% url 'wisata:home' %}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Berita Wisata</li>
+    </ol></nav>
+    <span class="section-kicker text-white"><i class="bi bi-map me-2"></i>Direktori Wisata</span>
+    <h1 class="halaman-judul text-white">Jelajahi Destinasi Solo</h1>
+    <p class="halaman-lead">Temukan tempat-tempat menarik di seluruh kecamatan Surakarta.</p>
+  </div>
+</section>
+
+<section class="bagian container">
+  <!-- Panel filter -->
+  <div class="filter-panel shadow-sm mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+      <h2 class="filter-judul mb-0"><i class="bi bi-funnel-fill me-2"></i>Filter Destinasi</h2>
+      <span class="badan-hasil">Menampilkan <strong>{{ total_hasil }}</strong> destinasi</span>
+    </div>
+    <form method="get" action="{% url 'wisata:daftar' %}" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label for="filter-kategori" class="form-label small fw-semibold">Kategori</label>
+        <select class="form-select" name="kategori" id="filter-kategori">
+          <option value="">-- Semua Kategori --</option>
+          {% for k in kategori_list %}
+          <option value="{{ k.slug }}" {% if k.slug == kategori_filter %}selected{% endif %}>{{ k.nama }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label for="filter-kecamatan" class="form-label small fw-semibold">Kecamatan</label>
+        <select class="form-select" name="kecamatan" id="filter-kecamatan">
+          <option value="">-- Semua Kecamatan --</option>
+          {% for kec in kecamatan_list %}
+          <option value="{{ kec }}" {% if kec == kecamatan_filter %}selected{% endif %}>{{ kec }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-sogan w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+          <a href="{% url 'wisata:daftar' %}" class="btn btn-outline-secondary" title="Reset filter">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </a>
+        </div>
+      </div>
+    </form>
+
+    {% if ada_filter %}
+    <div class="filter-chip mt-3">
+      <span class="small text-muted me-2">Filter aktif:</span>
+      {% if kategori_filter %}<span class="chip"><i class="bi bi-tag me-1"></i>{{ kategori_filter }}</span>{% endif %}
+      {% if kecamatan_filter %}<span class="chip"><i class="bi bi-geo-alt me-1"></i>{{ kecamatan_filter }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Toolbar -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+    <span class="text-muted small">
+      Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if user.is_authenticated %}
+    <a href="{% url 'wisata:tambah' %}" class="btn btn-sm btn-sogan rounded-pill px-3">
+      <i class="bi bi-plus-circle me-1"></i>Tambah Wisata
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Grid kartu -->
+  <div class="row g-4">
+    {% for w in wisata_list %}
+    <div class="col-sm-6 col-lg-4">{% include 'includes/wisata_card.html' with w=w %}</div>
+    {% empty %}
+    <div class="col-12">
+      <div class="empty-state text-center">
+        <i class="bi bi-compass fs-1 d-block mb-2"></i>
+        <h3>Belum ada destinasi yang cocok</h3>
+        <p class="text-muted">Coba ubah kata kunci atau hapus filter yang sedang aktif.</p>
+        <a href="{% url 'wisata:daftar' %}" class="btn btn-outline-sogan rounded-pill">Lihat Semua Wisata</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4" aria-label="Halaman destinasi">
+    <ul class="pagination justify-content-center flex-wrap">
+      {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if kategori_filter %}kategori={{ kategori_filter|urlencode }}&{% endif %}{% if kecamatan_filter %}kecamatan={{ kecamatan_filter|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">
+          &laquo; Sebelumnya
+        </a>
+      </li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">&laquo; Sebelumnya</span></li>
+      {% endif %}
+
+      {% for nomor in page_obj.paginator.page_range %}
+        {% if nomor == page_obj.number %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ nomor }}</span></li>
+        {% else %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if kategori_filter %}kategori={{ kategori_filter|urlencode }}&{% endif %}{% if kecamatan_filter %}kecamatan={{ kecamatan_filter|urlencode }}&{% endif %}page={{ nomor }}">{{ nomor }}</a>
+        </li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if kategori_filter %}kategori={{ kategori_filter|urlencode }}&{% endif %}{% if kecamatan_filter %}kecamatan={{ kecamatan_filter|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">
+          Berikutnya &raquo;
+        </a>
+      </li>
+      {% else %}
+      <li class="page-item disabled"><span class="page-link">Berikutnya &raquo;</span></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

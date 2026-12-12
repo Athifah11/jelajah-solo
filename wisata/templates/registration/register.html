@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Akun | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="auth-card shadow-sm">
+          <div class="auth-card__header text-center">
+            <span class="auth-card__ikon"><i class="bi bi-person-plus-fill"></i></span>
+            <h1 class="auth-card__judul">Buat Akun Baru</h1>
+            <p class="auth-card__sub">Bergabung dengan komunitas Jelajah Solo dan bagikan cerita wisata Anda.</p>
+          </div>
+
+          <form method="post" action="">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">
+              {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+            </div>
+            {% endif %}
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold small">Nama Pengguna <span class="text-danger">*</span></label>
+                {{ form.username }}
+                {% if form.username.help_text %}<div class="form-text">{{ form.username.help_text|safe }}</div>{% endif %}
+                {% for e in form.username.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold small">Nama Depan</label>
+                {{ form.first_name }}
+                {% for e in form.first_name.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold small">Nama Belakang</label>
+                {{ form.last_name }}
+                {% for e in form.last_name.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
+                {{ form.email }}
+                {% for e in form.email.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold small">Kata Sandi <span class="text-danger">*</span></label>
+                {{ form.password1 }}
+                {% if form.password1.help_text %}<div class="form-text small">{{ form.password1.help_text|safe }}</div>{% endif %}
+                {% for e in form.password1.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold small">Ulangi Kata Sandi <span class="text-danger">*</span></label>
+                {{ form.password2 }}
+                {% if form.password2.help_text %}<div class="form-text small">{{ form.password2.help_text|safe }}</div>{% endif %}
+                {% for e in form.password2.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+              </div>
+            </div>
+            <div class="d-grid mt-4">
+              <button type="submit" class="btn btn-sogan btn-lg">
+                <i class="bi bi-person-plus me-2"></i>Buat Akun
+              </button>
+            </div>
+          </form>
+
+          <p class="auth-card__footer text-center mt-4 mb-0">
+            Sudah memiliki akun? <a href="{% url 'wisata:login' %}">Masuk di sini</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load wisata_tags %}
+{% block title %}Galeri Foto | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="halaman-hero halaman-hero--kecil">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb breadcrumb-custom mb-3">
+      <li class="breadcrumb-item"><a href="{% url 'wisata:home' %}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Galeri Foto</li>
+    </ol></nav>
+    <span class="section-kicker text-white"><i class="bi bi-images me-2"></i>Dokumentasi Wisata</span>
+    <h1 class="halaman-judul text-white">Galeri Foto Jelajah Solo</h1>
+    <p class="halaman-lead mb-0">
+      Kumpulan momen dari berbagai destinasi wisata di Surakarta.
+      {% if total_foto %}Terdapat {{ total_foto }} foto di galeri ini.{% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="bagian container">
+  <div class="row g-4">
+    <!-- Panel unggah -->
+    <div class="col-lg-4">
+      <div class="form-panel shadow-sm sticky-top">
+        <h2 class="form-panel__judul"><i class="bi bi-cloud-arrow-up me-2"></i>Unggah Foto Baru</h2>
+        {% if user.is_authenticated %}
+          <p class="text-muted small">Bagikan foto wisata Solo Anda kepada pengunjung lain.</p>
+          <form method="post" enctype="multipart/form-data" action="{% url 'wisata:galeri' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger py-2 small">
+                {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+              </div>
+            {% endif %}
+            <div class="mb-3">
+              <label for="{{ form.judul.id_for_label }}" class="form-label fw-semibold small">Judul Foto</label>
+              {{ form.judul }}
+              {% for e in form.judul.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.keterangan.id_for_label }}" class="form-label fw-semibold small">Keterangan</label>
+              {{ form.keterangan }}
+              {% for e in form.keterangan.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.gambar.id_for_label }}" class="form-label fw-semibold small">Berkas Gambar</label>
+              {{ form.gambar }}
+              {% for e in form.gambar.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-sogan w-100">
+              <i class="bi bi-upload me-2"></i>Unggah Foto
+            </button>
+          </form>
+        {% else %}
+          <div class="alert alert-info mb-0">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            Silakan <a href="{% url 'wisata:login' %}" class="alert-link">masuk</a> atau
+            <a href="{% url 'wisata:register' %}" class="alert-link">daftar</a>
+            untuk mengunggah foto ke galeri.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Grid galeri -->
+    <div class="col-lg-8">
+      <div class="row g-3">
+        {% for f in foto_list %}
+        <div class="col-6 col-xl-4">
+          <figure class="galeri-card shadow-sm">
+            <div class="galeri-card__gambar">
+              {% foto_wisata f 'galeri-card__img' %}
+              {% if user.is_authenticated and user == f.pengunggah or user.is_superuser %}
+              <form method="post" action="{% url 'wisata:galeri_hapus' f.pk %}"
+                    class="galeri-card__hapus" onsubmit="return confirm('Yakin ingin menghapus foto ini?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger rounded-circle" title="Hapus foto"
+                        aria-label="Hapus foto {{ f.judul }}"><i class="bi bi-trash3"></i></button>
+              </form>
+              {% endif %}
+            </div>
+            <figcaption class="galeri-card__keterangan">
+              <h3 class="h6 mb-1">{{ f.judul }}</h3>
+              <p class="small text-muted mb-1">{{ f.keterangan|truncatechars:90 }}</p>
+              <small class="text-muted">
+                <i class="bi bi-person me-1"></i>{{ f.pengunggah.username }}
+                &middot; {{ f.tanggal_upload|date:'d M Y' }}
+              </small>
+            </figcaption>
+          </figure>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="empty-state text-center">
+            <i class="bi bi-images fs-1 d-block mb-2"></i>
+            <h3>Galeri masih kosong</h3>
+            <p class="text-muted">Jadilah yang pertama mengunggah foto wisata Solo di sini.</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-4" aria-label="Halaman galeri">
+        <ul class="pagination justify-content-center flex-wrap">
+          {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Sebelumnya</a></li>
+          {% endif %}
+          {% for nomor in page_obj.paginator.page_range %}
+            {% if nomor == page_obj.number %}
+            <li class="page-item active" aria-current="page"><span class="page-link">{{ nomor }}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{ nomor }}">{{ nomor }}</a></li>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Berikutnya &raquo;</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

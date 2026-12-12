@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load wisata_tags %}
+{% block title %}Dashboard | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="halaman-hero halaman-hero--kecil">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb breadcrumb-custom mb-3">
+      <li class="breadcrumb-item"><a href="{% url 'wisata:home' %}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+    </ol></nav>
+    <span class="section-kicker text-white"><i class="bi bi-speedometer2 me-2"></i>Ruang Pribadi</span>
+    <h1 class="halaman-judul text-white">Halo, {{ user.username }}!</h1>
+    <p class="halaman-lead mb-0">Kelola destinasi wisata dan foto yang sudah Anda bagikan.</p>
+  </div>
+</section>
+
+<section class="bagian container">
+  <!-- Statistik -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+      <div class="stat-kartu shadow-sm">
+        <div class="stat-kartu__ikon stat-kartu__ikon--sogan"><i class="bi bi-map"></i></div>
+        <div><span>Wisata Saya</span><strong>{{ total_wisata_saya }}</strong></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4">
+      <div class="stat-kartu shadow-sm">
+        <div class="stat-kartu__ikon stat-kartu__ikon--emas"><i class="bi bi-images"></i></div>
+        <div><span>Foto Saya</span><strong>{{ total_galeri_saya }}</strong></div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="stat-kartu shadow-sm">
+        <div class="stat-kartu__ikon stat-kartu__ikon--hijau"><i class="bi bi-envelope-paper"></i></div>
+        <div>
+          <span>{% if user.is_superuser %}Pesan Belum Dibaca{% else %}Status Akun{% endif %}</span>
+          <strong>{% if user.is_superuser %}{{ pesan_baru }}{% else %}Aktif{% endif %}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daftar wisata user -->
+  <div class="form-panel shadow-sm">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+      <div>
+        <h2 class="form-panel__judul mb-1"><i class="bi bi-list-check me-2"></i>Wisata yang Anda Buat</h2>
+        <p class="text-muted small mb-0">Semua destinasi yang telah Anda tambahkan ke portal.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'wisata:galeri' %}" class="btn btn-sm btn-outline-sogan rounded-pill px-3">
+          <i class="bi bi-images me-1"></i>Galeri Saya
+        </a>
+        <a href="{% url 'wisata:tambah' %}" class="btn btn-sm btn-sogan rounded-pill px-3">
+          <i class="bi bi-plus-circle me-1"></i>Tambah Wisata
+        </a>
+      </div>
+    </div>
+
+    {% if wisata_saya %}
+    <div class="table-responsive">
+      <table class="table tabel-dashboard align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Wisata</th>
+            <th>Kategori</th>
+            <th>Kecamatan</th>
+            <th>Dibuat</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in wisata_saya %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="tabel-thumb">{% foto_wisata w '' %}</div>
+                <div>
+                  <a class="fw-semibold text-sogan" href="{{ w.get_absolute_url }}">{{ w.nama_wisata }}</a>
+                  <small class="d-block text-muted">{{ w.harga_tiket|truncatechars:30 }}</small>
+                </div>
+              </div>
+            </td>
+            <td><span class="badan-hasil">{{ w.kategori.nama }}</span></td>
+            <td>{{ w.kecamatan }}</td>
+            <td><small class="text-muted">{{ w.tanggal_dibuat|date:'d M Y' }}</small></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'wisata:edit' w.slug %}" title="Edit" aria-label="Edit {{ w.nama_wisata }}">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'wisata:hapus' w.slug %}" title="Hapus" aria-label="Hapus {{ w.nama_wisata }}">
+                  <i class="bi bi-trash3"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state text-center">
+      <i class="bi bi-map fs-1 d-block mb-2"></i>
+      <h3>Belum ada wisata yang Anda buat</h3>
+      <p class="text-muted">Mulai bagikan destinasi favorit Anda kepada pengunjung Jelajah Solo.</p>
+      <a href="{% url 'wisata:tambah' %}" class="btn btn-sogan rounded-pill px-4">
+        <i class="bi bi-plus-circle me-2"></i>Tambah Wisata Pertama
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

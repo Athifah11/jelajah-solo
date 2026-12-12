@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Tentang Kami | Jelajah Solo{% endblock %}
+
+{% block content %}
+<!-- Header halaman -->
+<section class="halaman-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb breadcrumb-custom mb-3">
+      <li class="breadcrumb-item"><a href="{% url 'wisata:home' %}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Tentang Kami</li>
+    </ol></nav>
+    <span class="section-kicker text-white"><i class="bi bi-info-circle me-2"></i>Tentang Jelajah Solo</span>
+    <h1 class="halaman-judul text-white">Mengenal Kota Solo Lewat Ceritanya</h1>
+    <p class="halaman-lead">Satu portal untuk direktori wisata, berita, dan cerita dari Surakarta.</p>
+  </div>
+</section>
+
+<!-- Profil -->
+<section class="bagian container">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <div class="tentang-visual">
+        <div class="tentang-visual__lingkaran"></div>
+        <i class="bi bi-compass-fill tentang-visual__ikon"></i>
+        <span class="tentang-visual__teks">SOLO · SURAKARTA</span>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <span class="section-kicker"><i class="bi bi-heart me-2"></i>Profil Portal</span>
+      <h2 class="section-judul">Jelajah Solo</h2>
+      <p class="tentang-paragraf">
+        <strong>Jelajah Solo</strong> adalah portal direktori &amp; berita wisata Kota Surakarta
+        yang menyajikan informasi destinasi secara lengkap dan mudah diakses. Kami percaya
+        bahwa setiap sudut Solo -- dari keraton, taman, hingga gang-gang kampung -- punya
+        cerita yang layak untuk diketahui.
+      </p>
+      <p class="tentang-paragraf">
+        Di sini Anda bisa menemukan alamat, kategori, kecamatan, harga tiket, jam operasional,
+        fasilitas, serta tautan Google Maps untuk setiap destinasi. Pengunjung juga dapat
+        berkontribusi menambahkan wisata dan mengunggah foto galeri setelah mendaftar.
+      </p>
+      <div class="row g-3 mt-3">
+        <div class="col-6">
+          <div class="fitur-kecil"><i class="bi bi-search"></i><div><strong>Informasi Lengkap</strong><span>Semua yang Anda butuhkan dalam satu halaman.</span></div></div>
+        </div>
+        <div class="col-6">
+          <div class="fitur-kecil"><i class="bi bi-people"></i><div><strong>Dibangun Komunitas</strong><span>Cerita wisata dari warga dan pengunjung.</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lima kecamatan -->
+<section class="bagian bagian-kecamatan" id="kecamatan">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-kicker"><i class="bi bi-map me-2"></i>Wilayah</span>
+      <h2 class="section-judul">Lima Kecamatan Wisata di Surakarta</h2>
+      <p class="section-deskripsi mx-auto">Setiap kecamatan menyimpan pesona yang berbeda. Mulailah menjelajahi dari mana saja.</p>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-4">
+      {% for kec in kecamatan_info %}
+      <div class="col">
+        <div class="kecamatan-card h-100 shadow-sm">
+          <div class="kecamatan-card__ikon"><i class="bi {{ kec.ikon }}"></i></div>
+          <h3 class="kecamatan-card__nama">{{ kec.nama }}</h3>
+          <p class="kecamatan-card__deskripsi">{{ kec.deskripsi }}</p>
+          <a href="{% url 'wisata:daftar' %}?kecamatan={{ kec.nama }}" class="kecamatan-card__tautan">
+            Lihat destinasi <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Tim pengembang -->
+<section class="bagian container" id="tim">
+  <div class="text-center mb-5">
+    <span class="section-kicker"><i class="bi bi-people-fill me-2"></i>Tim Pengembang</span>
+    <h2 class="section-judul">Orang di Balik Jelajah Solo</h2>
+    <p class="section-deskripsi mx-auto">
+      Proyek tugas akhir pemrograman web -- placeholder nama &amp; NIM dapat diedit di
+      <code>wisata/views.py</code> pada variabel <code>TIM_PENGEMBANG</code>.
+    </p>
+  </div>
+  <div class="row g-4 justify-content-center">
+    {% for anggota in tim_pengembang %}
+    <div class="col-6 col-lg-3">
+      <div class="tim-card h-100 text-center shadow-sm">
+        <div class="tim-card__foto"><i class="bi bi-person-fill"></i></div>
+        <h3 class="tim-card__nama">{{ anggota.nama }}</h3>
+        <span class="tim-card__nim">NIM: {{ anggota.nim }}</span>
+        <p class="tim-card__peran">{{ anggota.peran }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

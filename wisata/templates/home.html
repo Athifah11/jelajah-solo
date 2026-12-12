@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load wisata_tags %}
+{% block title %}Beranda | Jelajah Solo{% endblock %}
+
+{% block content %}
+<!-- ======================= HERO ======================= -->
+<section class="hero" style="--hero-gambar: url('{% static 'img/hero-solo.jpg' %}?v=20261211');">
+  <div class="hero-ornamen hero-ornamen--satu"></div>
+  <div class="hero-ornamen hero-ornamen--dua"></div>
+  <div class="container hero-konten">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-9">
+        <span class="hero-badge"><i class="bi bi-stars me-2"></i>Portal Direktori &amp; Berita Wisata Surakarta</span>
+        <h1 class="hero-judul">Jelajahi Pesona<br><span>Kota Solo</span></h1>
+        <p class="hero-lead">
+          Dari keraton yang megah hingga kampung batik yang penuh warna.
+          Temukan cerita, alamat, harga tiket, dan jam operasional semua destinasi
+          wisata di lima kecamatan Surakarta dalam satu tempat.
+        </p>
+
+        <form class="hero-cari" action="{% url 'wisata:cari' %}" method="get" role="search">
+          <div class="input-group input-group-lg shadow-lg">
+            <span class="input-group-text border-0 bg-white"><i class="bi bi-search text-sogan"></i></span>
+            <input type="search" name="q" class="form-control border-0" placeholder="Cari keraton, taman, kuliner, atau kecamatan..."
+                   aria-label="Cari destinasi wisata">
+            <button class="btn btn-emas px-4" type="submit">Jelajahi</button>
+          </div>
+        </form>
+
+        <div class="hero-tags">
+          <span class="me-2">Populer:</span>
+          <a href="{% url 'wisata:cari' %}?q=Keraton" class="hero-tag">Keraton</a>
+          <a href="{% url 'wisata:cari' %}?q=Batik" class="hero-tag">Batik</a>
+          <a href="{% url 'wisata:cari' %}?q=Taman" class="hero-tag">Taman</a>
+          <a href="{% url 'wisata:cari' %}?q=Safari" class="hero-tag">Safari</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DESTINASI TERBARU ======================= -->
+<section class="bagian container">
+  <div class="bagian-header d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+      <span class="section-kicker"><i class="bi bi-compass me-2"></i>Rekomendasi</span>
+      <h2 class="section-judul">Destinasi Wisata Terbaru</h2>
+      <p class="section-deskripsi">Enam cerita terbaru dari berbagai sudut Kota Solo yang layak Anda kunjungi.</p>
+    </div>
+    <a href="{% url 'wisata:daftar' %}" class="btn btn-outline-sogan rounded-pill px-4">
+      Lihat Semua Destinasi <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for w in wisata_terbaru %}
+    <div class="col-sm-6 col-lg-4">{% include 'includes/wisata_card.html' with w=w %}</div>
+    {% empty %}
+    <div class="col-12">
+      <div class="alert alert-info text-center">Belum ada data wisata. Silakan jalankan <code>python manage.py seed_wisata</code>.</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ======================= GALERI CUPLIKAN ======================= -->
+<section class="bagian bagian-galeri">
+  <div class="container">
+    <div class="bagian-header d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+      <div>
+        <span class="section-kicker"><i class="bi bi-images me-2"></i>Galeri</span>
+        <h2 class="section-judul">Momen Terbaru di Solo</h2>
+        <p class="section-deskripsi">Cuplikan foto yang dibagikan oleh komunitas Jelajah Solo.</p>
+      </div>
+      <a href="{% url 'wisata:galeri' %}" class="btn btn-outline-sogan rounded-pill px-4">
+        Buka Galeri <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% for f in galeri_terbaru %}
+      <div class="col-6 col-lg-3">
+        <div class="galeri-cuplikan shadow-sm">
+          {% foto_wisata f 'galeri-cuplikan__gambar' %}
+          <div class="galeri-cuplikan__overlay">
+            <span class="small fw-semibold">{{ f.judul }}</span>
+            <small class="d-block opacity-75">{{ f.tanggal_upload|date:'d M Y' }}</small>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12"><p class="text-muted">Belum ada foto di galeri.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CTA ======================= -->
+<section class="bagian">
+  <div class="container">
+    <div class="cta-panel text-center">
+      <i class="bi bi-stars fs-1 mb-3"></i>
+      <h2 class="section-judul text-white mb-2">Punya Cerita Wisata Solo?</h2>
+      <p class="mb-4">Bantu orang lain menemukan tempat-tempat menarik di Surakarta. Bagikan pengalaman Anda sekarang.</p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'wisata:tambah' %}" class="btn btn-emas btn-lg rounded-pill px-4">
+          <i class="bi bi-plus-circle me-2"></i>Tambah Wisata
+        </a>
+      {% else %}
+        <a href="{% url 'wisata:register' %}" class="btn btn-emas btn-lg rounded-pill px-4">
+          <i class="bi bi-person-plus me-2"></i>Gabung Jelajah Solo
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

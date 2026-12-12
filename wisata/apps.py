@@ -1,0 +1,7 @@
+from django.apps import AppConfig
+
+
+class WisataConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'wisata'
+    verbose_name = 'Portal Wisata Solo'

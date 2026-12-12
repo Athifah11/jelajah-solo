@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load wisata_tags %}
+{% block title %}{{ wisata.nama_wisata }} | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="halaman-hero halaman-hero--kecil">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb breadcrumb-custom mb-3">
+        <li class="breadcrumb-item"><a href="{% url 'wisata:home' %}">Beranda</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'wisata:daftar' %}">Berita Wisata</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ wisata.nama_wisata|truncatechars:35 }}</li>
+      </ol>
+    </nav>
+    <span class="section-kicker text-white"><i class="bi bi-geo-alt me-2"></i>{{ wisata.kecamatan }}</span>
+    <h1 class="halaman-judul text-white">{{ wisata.nama_wisata }}</h1>
+    <p class="halaman-lead mb-0">Informasi lengkap destinasi wisata di Kota Surakarta.</p>
+  </div>
+</section>
+
+<section class="bagian container">
+  <div class="row g-4">
+    <!-- Kolom kiri -->
+    <div class="col-lg-8">
+      <div class="detail-foto-wrap shadow-sm">
+        {% foto_wisata wisata 'detail-foto' %}
+        <span class="badge badge-kategori detail-badge">{{ wisata.kategori.nama }}</span>
+      </div>
+
+      <div class="detail-panel shadow-sm mt-4">
+        <h2 class="detail-panel__judul"><i class="bi bi-bookmark-star me-2"></i>Tentang Destinasi Ini</h2>
+        <p class="detail-paragraf">{{ wisata.deskripsi|linebreaks }}</p>
+      </div>
+
+      <div class="detail-panel shadow-sm mt-4">
+        <h2 class="detail-panel__judul"><i class="bi bi-check2-square me-2"></i>Fasilitas Tersedia</h2>
+        <div class="fasilitas-list">
+          {% for fas in wisata.fasilitas|dipisah:',' %}
+          <span class="fasilitas-item"><i class="bi bi-check-circle-fill me-2"></i>{{ fas }}</span>
+          {% empty %}
+          <p class="text-muted mb-0">Belum ada informasi fasilitas.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Kolom kanan -->
+    <div class="col-lg-4">
+      <div class="detail-info shadow-sm sticky-top">
+        <div class="detail-info__header">
+          <h2 class="mb-1">{{ wisata.nama_wisata }}</h2>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="badan-hasil"><i class="bi bi-tag me-1"></i>{{ wisata.kategori.nama }}</span>
+            <span class="badan-hasil"><i class="bi bi-geo-alt me-1"></i>{{ wisata.kecamatan }}</span>
+          </div>
+        </div>
+
+        <div class="detail-info__badan">
+          <div class="info-baris">
+            <span class="info-ikon"><i class="bi bi-ticket-perforated"></i></span>
+            <div><small>Harga Tiket</small><strong>{{ wisata.harga_tiket }}</strong></div>
+          </div>
+          <div class="info-baris">
+            <span class="info-ikon"><i class="bi bi-clock"></i></span>
+            <div><small>Jam Operasional</small><strong>{{ wisata.jam_operasional }}</strong></div>
+          </div>
+          <div class="info-baris">
+            <span class="info-ikon"><i class="bi bi-pin-map"></i></span>
+            <div><small>Alamat</small><strong>{{ wisata.alamat|linebreaksbr }}</strong></div>
+          </div>
+          <div class="info-baris">
+            <span class="info-ikon"><i class="bi bi-person-badge"></i></span>
+            <div><small>Ditambahkan Oleh</small><strong>{{ wisata.penulis.username }}</strong></div>
+          </div>
+          <div class="info-baris">
+            <span class="info-ikon"><i class="bi bi-calendar-check"></i></span>
+            <div><small>Diperbarui</small><strong>{{ wisata.tanggal_diperbarui|date:'d F Y, H:i' }} WIB</strong></div>
+          </div>
+
+          {% if wisata.google_maps %}
+          <a href="{{ wisata.google_maps }}" target="_blank" rel="noopener noreferrer"
+             class="btn btn-emas w-100 mt-3">
+            <i class="bi bi-geo-alt-fill me-2"></i>Buka di Google Maps
+          </a>
+          {% else %}
+          <div class="alert alert-secondary small mt-3 mb-0">
+            <i class="bi bi-info-circle me-1"></i>Tautan Google Maps belum tersedia.
+          </div>
+          {% endif %}
+
+          {% if user.is_authenticated and user == wisata.penulis or user.is_superuser %}
+          <hr class="my-4">
+          <div class="d-grid gap-2">
+            <a href="{% url 'wisata:edit' wisata.slug %}" class="btn btn-outline-sogan">
+              <i class="bi bi-pencil-square me-2"></i>Edit Wisata
+            </a>
+            <a href="{% url 'wisata:hapus' wisata.slug %}" class="btn btn-outline-danger">
+              <i class="bi bi-trash3 me-2"></i>Hapus Wisata
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a href="{% url 'wisata:daftar' %}" class="btn btn-outline-secondary rounded-pill px-4">
+      <i class="bi bi-arrow-left me-2"></i>Kembali ke Daftar Wisata
+    </a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Hasil Pencarian | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="halaman-hero halaman-hero--kecil">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb breadcrumb-custom mb-3">
+      <li class="breadcrumb-item"><a href="{% url 'wisata:home' %}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Pencarian</li>
+    </ol></nav>
+    <span class="section-kicker text-white"><i class="bi bi-search me-2"></i>Pencarian Wisata</span>
+    <h1 class="halaman-judul text-white">Hasil Pencarian</h1>
+    <form class="cari-form mt-4" action="{% url 'wisata:cari' %}" method="get" role="search">
+      <div class="input-group input-group-lg shadow-sm">
+        <input type="search" name="q" class="form-control" placeholder="Cari wisata, alamat, atau kecamatan..."
+               value="{{ kata_kunci }}" aria-label="Kata kunci pencarian">
+        <button class="btn btn-emas px-4" type="submit"><i class="bi bi-search me-1"></i>Cari</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="bagian container">
+  {% if kata_kunci %}
+    <div class="alert alert-info cari-info d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+      <div>
+        <i class="bi bi-search me-2"></i>
+        Hasil pencarian untuk kata kunci <strong>"{{ kata_kunci }}"</strong>
+      </div>
+      <span class="badan-hasil">Ditemukan <strong>{{ jumlah_hasil }}</strong> destinasi</span>
+    </div>
+  {% else %}
+    <div class="alert alert-secondary">
+      <i class="bi bi-info-circle me-2"></i>
+      Masukkan kata kunci pada kolom pencarian di atas untuk mencari destinasi wisata.
+    </div>
+  {% endif %}
+
+  <div class="row g-4 mt-1">
+    {% for w in wisata_list %}
+    <div class="col-sm-6 col-lg-4">{% include 'includes/wisata_card.html' with w=w %}</div>
+    {% empty %}
+    <div class="col-12">
+      <div class="empty-state text-center">
+        <i class="bi bi-search fs-1 d-block mb-2"></i>
+        <h3>
+          {% if kata_kunci %}Tidak ada hasil untuk "{{ kata_kunci }}"{% else %}Belum ada pencarian{% endif %}
+        </h3>
+        <p class="text-muted">
+          {% if kata_kunci %}
+            Coba kata kunci lain seperti <em>keraton</em>, <em>batik</em>, <em>taman</em>, atau nama kecamatan.
+          {% else %}
+            Gunakan kolom pencarian untuk menemukan destinasi di Jelajah Solo.
+          {% endif %}
+        </p>
+        <a href="{% url 'wisata:daftar' %}" class="btn btn-outline-sogan rounded-pill">Jelajahi Semua Wisata</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4" aria-label="Halaman hasil pencarian">
+    <ul class="pagination justify-content-center flex-wrap">
+      {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?q={{ kata_kunci|urlencode }}&page={{ page_obj.previous_page_number }}">&laquo; Sebelumnya</a>
+      </li>
+      {% endif %}
+      {% for nomor in page_obj.paginator.page_range %}
+        {% if nomor == page_obj.number %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ nomor }}</span></li>
+        {% else %}
+        <li class="page-item"><a class="page-link" href="?q={{ kata_kunci|urlencode }}&page={{ nomor }}">{{ nomor }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?q={{ kata_kunci|urlencode }}&page={{ page_obj.next_page_number }}">Berikutnya &raquo;</a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

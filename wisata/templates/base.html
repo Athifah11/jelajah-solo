@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Jelajah Solo -- Portal Direktori & Berita Wisata Kota Surakarta. Temukan destinasi, budaya, dan cerita dari Lima Kecamatan Solo.">
+  <title>{% block title %}Jelajah Solo{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Custom -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261211">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- ======================= NAVBAR ======================= -->
+  <nav class="navbar navbar-expand-lg sticky-top navbar-jelajah" aria-label="Navigasi utama">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'wisata:home' %}">
+        <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+        <span class="brand-teks">
+          <span class="brand-nama">Jelajah Solo</span>
+          <span class="brand-tagline">Direktori &amp; Berita Wisata</span>
+        </span>
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+              data-bs-target="#navUtama" aria-controls="navUtama" aria-expanded="false"
+              aria-label="Buka menu navigasi">
+        <i class="bi bi-list fs-3 text-sogan"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navUtama">
+        {% with current=request.resolver_match.url_name %}
+        <ul class="navbar-nav mx-auto align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'home' %}active{% endif %}" href="{% url 'wisata:home' %}">
+              <i class="bi bi-house-door me-1 d-lg-none"></i>Beranda
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'daftar' or current == 'detail' or current == 'tambah' or current == 'edit' or current == 'hapus' %}active{% endif %}"
+               href="{% url 'wisata:daftar' %}">
+              <i class="bi bi-map me-1 d-lg-none"></i>Berita Wisata
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'galeri' or current == 'galeri_hapus' %}active{% endif %}" href="{% url 'wisata:galeri' %}">
+              <i class="bi bi-images me-1 d-lg-none"></i>Galeri
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'about' %}active{% endif %}" href="{% url 'wisata:about' %}">
+              <i class="bi bi-info-circle me-1 d-lg-none"></i>Tentang
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'kontak' %}active{% endif %}" href="{% url 'wisata:kontak' %}">
+              <i class="bi bi-envelope me-1 d-lg-none"></i>Kontak
+            </a>
+          </li>
+        </ul>
+        {% endwith %}
+
+        <div class="d-flex align-items-center gap-2 navbar-kanan">
+          <form class="nav-search d-none d-lg-flex" action="{% url 'wisata:cari' %}" method="get" role="search">
+            <div class="input-group input-group-sm">
+              <input class="form-control" type="search" name="q" placeholder="Cari wisata..."
+                     aria-label="Cari wisata" value="{{ request.GET.q|default:'' }}">
+              <button class="btn btn-sogan" type="submit" aria-label="Cari">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </form>
+
+          {% if user.is_authenticated %}
+            <div class="dropdown">
+              <button class="btn btn-outline-sogan btn-sm dropdown-toggle d-flex align-items-center gap-2"
+                      type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="avatar-kecil">{{ user.username|slice:':1'|upper }}</span>
+                <span class="d-none d-xl-inline">{{ user.username|truncatechars:12 }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                <li><h6 class="dropdown-header">Halo, {{ user.username }}!</h6></li>
+                <li><a class="dropdown-item" href="{% url 'wisata:dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard Saya</a></li>
+                <li><a class="dropdown-item" href="{% url 'wisata:tambah' %}"><i class="bi bi-plus-circle me-2"></i>Tambah Wisata</a></li>
+                {% if user.is_staff %}
+                <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear me-2"></i>Admin Panel</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{% url 'wisata:logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item text-danger">
+                      <i class="bi bi-box-arrow-right me-2"></i>Keluar
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+          {% else %}
+            <a class="btn btn-outline-sogan btn-sm" href="{% url 'wisata:login' %}">Masuk</a>
+            <a class="btn btn-sogan btn-sm" href="{% url 'wisata:register' %}">Daftar</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======================= NOTIFIKASI ======================= -->
+  {% if messages %}
+  <div class="container notif-stack">
+    {% for message in messages %}
+    <div class="alert alert-{% if 'error' in message.tags %}danger{% elif 'success' in message.tags %}success{% elif 'warning' in message.tags %}warning{% else %}info{% endif %} alert-dismissible fade show shadow-sm"
+         role="alert">
+      {% if 'success' in message.tags %}<i class="bi bi-check-circle-fill me-2"></i>
+      {% elif 'error' in message.tags %}<i class="bi bi-exclamation-octagon-fill me-2"></i>
+      {% elif 'warning' in message.tags %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ======================= KONTEN ======================= -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="footer-jelajah">
+    <div class="container py-5">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+            <span class="brand-nama fs-5">Jelajah Solo</span>
+          </div>
+          <p class="footer-teks">
+            Portal direktori &amp; berita wisata Kota Surakarta. Menyajikan informasi
+            destinasi, budaya, dan cerita dari lima kecamatan yang penuh pesona.
+          </p>
+          <div class="d-flex gap-2">
+            <a href="#" class="footer-sosial" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="footer-sosial" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="footer-sosial" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+            <a href="#" class="footer-sosial" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-judul">Jelajahi</h6>
+          <ul class="footer-link list-unstyled">
+            <li><a href="{% url 'wisata:home' %}">Beranda</a></li>
+            <li><a href="{% url 'wisata:daftar' %}">Berita Wisata</a></li>
+            <li><a href="{% url 'wisata:galeri' %}">Galeri</a></li>
+            <li><a href="{% url 'wisata:cari' %}">Pencarian</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-judul">Informasi</h6>
+          <ul class="footer-link list-unstyled">
+            <li><a href="{% url 'wisata:about' %}">Tentang Kami</a></li>
+            <li><a href="{% url 'wisata:about' %}#kecamatan">Lima Kecamatan</a></li>
+            <li><a href="{% url 'wisata:about' %}#tim">Tim Pengembang</a></li>
+            <li><a href="{% url 'wisata:kontak' %}">Kontak</a></li>
+            <li><a href="{% url 'admin:index' %}">Admin Panel</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h6 class="footer-judul">Hubungi Kami</h6>
+          <ul class="footer-kontak list-unstyled">
+            <li><i class="bi bi-geo-alt me-2"></i>Surakarta, Jawa Tengah, Indonesia</li>
+            <li><i class="bi bi-envelope me-2"></i>halo@jelajahsolo.id</li>
+            <li><i class="bi bi-telephone me-2"></i>(0271) 000-0000</li>
+            <li><i class="bi bi-clock me-2"></i>Senin - Jumat, 08.00 - 17.00 WIB</li>
+          </ul>
+        </div>
+      </div>
+      <hr class="footer-garis">
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
+        <span>&copy; {% now "Y" %} Jelajah Solo. Dibuat dengan <i class="bi bi-heart-fill text-danger"></i> untuk wisata Surakarta.</span>
+        <span class="footer-motto">"Maruri ing Solo, mlaku-mlaku nyenengake."</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="{% static 'js/main.js' %}?v=20261211"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

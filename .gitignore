@@ -1,0 +1,37 @@
+# ==========================================================================
+# Jelajah Solo -- .gitignore
+# Catatan: db.sqlite3 dan folder media/ sengaja TIDAK diabaikan agar bisa
+# ikut ter-upload sebagai data demo tugas.
+# ==========================================================================
+
+# Python bytecode / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+.eggs/
+*.egg-info/
+
+# Django
+*.log
+staticfiles/
+local_settings.py
+
+# Environment & rahasia
+.env
+.env.*
+!.env.example
+
+# Editor & sistem operasi
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
