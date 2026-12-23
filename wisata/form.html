@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ judul_halaman }} | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="halaman-hero halaman-hero--kecil">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb breadcrumb-custom mb-3">
+      <li class="breadcrumb-item"><a href="{% url 'wisata:home' %}">Beranda</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'wisata:daftar' %}">Berita Wisata</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ judul_halaman }}</li>
+    </ol></nav>
+    <span class="section-kicker text-white"><i class="bi bi-pencil-square me-2"></i>Form Wisata</span>
+    <h1 class="halaman-judul text-white">{{ judul_halaman }}</h1>
+    <p class="halaman-lead mb-0">{{ sub_judul }}</p>
+  </div>
+</section>
+
+<section class="bagian container">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="form-panel shadow-sm">
+        <form method="post" enctype="multipart/form-data" {% if form_action %}action="{{ form_action }}"{% else %}action=""{% endif %} novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+          {% endif %}
+
+          <h2 class="form-panel__judul"><i class="bi bi-info-circle me-2"></i>Informasi Umum</h2>
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="{{ form.nama_wisata.id_for_label }}" class="form-label fw-semibold">
+                Nama Wisata <span class="text-danger">*</span>
+              </label>
+              {{ form.nama_wisata }}
+              {% for e in form.nama_wisata.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.kategori.id_for_label }}" class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
+              {{ form.kategori }}
+              {% for e in form.kategori.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.kecamatan.id_for_label }}" class="form-label fw-semibold">Kecamatan <span class="text-danger">*</span></label>
+              {{ form.kecamatan }}
+              {% for e in form.kecamatan.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label for="{{ form.deskripsi.id_for_label }}" class="form-label fw-semibold">Deskripsi <span class="text-danger">*</span></label>
+              {{ form.deskripsi }}
+              {% for e in form.deskripsi.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <h2 class="form-panel__judul"><i class="bi bi-geo-alt me-2"></i>Lokasi &amp; Kunjungan</h2>
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="{{ form.alamat.id_for_label }}" class="form-label fw-semibold">Alamat <span class="text-danger">*</span></label>
+              {{ form.alamat }}
+              {% for e in form.alamat.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.harga_tiket.id_for_label }}" class="form-label fw-semibold">Harga Tiket <span class="text-danger">*</span></label>
+              {{ form.harga_tiket }}
+              {% for e in form.harga_tiket.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.jam_operasional.id_for_label }}" class="form-label fw-semibold">Jam Operasional <span class="text-danger">*</span></label>
+              {{ form.jam_operasional }}
+              {% for e in form.jam_operasional.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label for="{{ form.fasilitas.id_for_label }}" class="form-label fw-semibold">Fasilitas <span class="text-danger">*</span></label>
+              {{ form.fasilitas }}
+              {% if form.fasilitas.help_text %}<div class="form-text">{{ form.fasilitas.help_text }}</div>{% endif %}
+              {% for e in form.fasilitas.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.foto.id_for_label }}" class="form-label fw-semibold">Foto Wisata</label>
+              {{ form.foto }}
+              {% if form.foto.help_text %}<div class="form-text">{{ form.foto.help_text }}</div>{% endif %}
+              {% for e in form.foto.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.google_maps.id_for_label }}" class="form-label fw-semibold">Tautan Google Maps</label>
+              {{ form.google_maps }}
+              {% for e in form.google_maps.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <button type="submit" class="btn btn-sogan px-4">
+              <i class="bi bi-save me-2"></i>{{ tombol_submit }}
+            </button>
+            {% if wisata %}
+              <a href="{{ wisata.get_absolute_url }}" class="btn btn-outline-secondary px-4">Batal</a>
+            {% else %}
+              <a href="{% url 'wisata:daftar' %}" class="btn btn-outline-secondary px-4">Batal</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="tips-panel shadow-sm">
+        <h2 class="tips-panel__judul"><i class="bi bi-lightbulb me-2"></i>Tips Pengisian</h2>
+        <ul class="tips-list">
+          <li><i class="bi bi-check2"></i><span>Isi semua kolom bertanda <strong>*</strong> agar data dapat disimpan.</span></li>
+          <li><i class="bi bi-check2"></i><span>Gunakan bahasa yang jelas dan ramah untuk deskripsi destinasi.</span></li>
+          <li><i class="bi bi-check2"></i><span>Pisahkan tiap fasilitas dengan koma, misalnya: <em>parkir, toilet, museum</em>.</span></li>
+          <li><i class="bi bi-check2"></i><span>Slug halaman dibuat otomatis dari nama wisata -- tidak perlu diisi manual.</span></li>
+          <li><i class="bi bi-check2"></i><span>Foto boleh dikosongkan; placeholder estetik akan ditampilkan otomatis.</span></li>
+          <li><i class="bi bi-check2"></i><span>Sertakan tautan Google Maps agar pengunjung lebih mudah menemukan lokasi.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

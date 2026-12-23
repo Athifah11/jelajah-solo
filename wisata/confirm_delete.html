@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load wisata_tags %}
+{% block title %}Hapus Wisata | Jelajah Solo{% endblock %}
+
+{% block content %}
+<section class="bagian container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+      <div class="konfirmasi-panel shadow-sm">
+        <div class="konfirmasi-ikon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <h1 class="konfirmasi-judul">Yakin ingin menghapus wisata ini?</h1>
+        <p class="konfirmasi-teks">
+          Tindakan ini tidak dapat dibatalkan. Data destinasi beserta informasi yang
+          terkait akan dihapus permanen dari direktori Jelajah Solo.
+        </p>
+
+        <div class="konfirmasi-ringkasan d-flex align-items-center gap-3">
+          <div class="konfirmasi-foto">{% foto_wisata wisata '' %}</div>
+          <div>
+            <h2 class="h6 mb-1">{{ wisata.nama_wisata }}</h2>
+            <span class="badan-hasil"><i class="bi bi-tag me-1"></i>{{ wisata.kategori.nama }}</span>
+            <span class="badan-hasil ms-1"><i class="bi bi-geo-alt me-1"></i>{{ wisata.kecamatan }}</span>
+          </div>
+        </div>
+
+        <div class="alert alert-warning mt-4 mb-4 small">
+          <i class="bi bi-info-circle-fill me-2"></i>
+          Pastikan Anda memang <strong>{{ wisata.penulis.username }}</strong> dan ingin
+          menghapus data ini. Hanya penulis atau administrator yang dapat menghapus.
+        </div>
+
+        <form method="post" action="">
+          {% csrf_token %}
+          <div class="d-flex flex-column flex-sm-row gap-2">
+            <button type="submit" class="btn btn-danger px-4">
+              <i class="bi bi-trash3 me-2"></i>Ya, Hapus Sekarang
+            </button>
+            <a href="{{ wisata.get_absolute_url }}" class="btn btn-outline-secondary px-4">
+              <i class="bi bi-x-circle me-2"></i>Batal
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
