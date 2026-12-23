@@ -4,17 +4,17 @@
    ========================================================================== */
 
 :root {
-  --sogan:        #7B4B2A;
-  --sogan-dark:   #472B18;
-  --sogan-medium: #9A6237;
-  --sogan-light:  #B9855C;
-  --emas:         #D4A437;
-  --emas-gelap:   #B8860B;
-  --krem:         #FBF7F0;
-  --krem-tua:     #F1E7D8;
-  --teks:         #3D3229;
-  --teks-muda:    #7C7269;
-  --garis:        #E8DED0;
+  --sogan:        #1B3668;
+  --sogan-dark:   #092048;
+  --sogan-medium: #2C4C86;
+  --sogan-light:  #6C84B3;
+  --emas:         #E19C2B;
+  --emas-gelap:   #B87A12;
+  --krem:         #FEF9E8;
+  --krem-tua:     #F6ECD2;
+  --teks:         #1F2A44;
+  --teks-muda:    #646C80;
+  --garis:        #EADFC4;
 }
 
 html { scroll-behavior: smooth; }
@@ -66,7 +66,7 @@ a { text-decoration: none; }
 .navbar-jelajah {
   background: rgba(255, 255, 255, .96);
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 24px rgba(71, 43, 24, .07);
+  box-shadow: 0 4px 24px rgba(9, 32, 72, .07);
   border-bottom: 1px solid var(--garis);
   padding: .6rem 0;
   z-index: 1030;
@@ -76,12 +76,12 @@ a { text-decoration: none; }
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 12px; color: #fff; font-size: 1.25rem;
   background: linear-gradient(135deg, var(--sogan), var(--emas));
-  box-shadow: 0 4px 12px rgba(123, 75, 42, .25);
+  box-shadow: 0 4px 12px rgba(27, 54, 104, .25);
 }
 .brand-teks { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-nama { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.25rem; color: var(--sogan-dark); }
 .brand-tagline { font-size: .62rem; color: var(--teks-muda); letter-spacing: .04em; text-transform: uppercase; }
-.navbar-jelajah.navbar-scrolled { box-shadow: 0 6px 26px rgba(71, 43, 24, .16); }
+.navbar-jelajah.navbar-scrolled { box-shadow: 0 6px 26px rgba(9, 32, 72, .16); }
 .navbar-jelajah .nav-link {
   color: var(--teks); font-weight: 600; font-size: .9rem;
   padding: .5rem .85rem !important; border-radius: 8px;
@@ -109,27 +109,17 @@ a { text-decoration: none; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative; overflow: hidden; color: #fff;
-  /* Bundaran Gladag & Patung Slamet Riyadi -- path di-set lewat template
-     memakai {% static 'img/hero-solo.jpg' %} (variabel --hero-gambar). */
   background-color: var(--sogan-dark);
-  /* Overlay gelap lembut rgba(20,15,10,.42): Bundaran Gladag tetap cerah,
-     teks putih/emas tetap tajam. Foto dipaksa menang atas aturan lain. */
-  background-image:
-    linear-gradient(90deg,
-      rgba(20, 15, 10, .50) 0%,
-      rgba(20, 15, 10, .42) 42%,
-      rgba(20, 15, 10, .20) 75%,
-      rgba(20, 15, 10, .08) 100%),
-    var(--hero-gambar, url('../img/hero-solo.jpg')) !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat;
   padding: 5rem 0 3.5rem;
+  /* Foto Pura Mangkunegaran saat senja dipasang oleh .hero-section di blok
+     extra_css home.html: URL memakai {% static %} yang hanya bisa di-render
+     Django di dalam template, bukan di file CSS statis. Di sini sengaja
+     tidak ada background-image/!important agar tidak menimpa aturan itu. */
 }
 .hero-ornamen { position: absolute; border-radius: 50%; pointer-events: none; }
 .hero-ornamen--satu {
   width: 420px; height: 420px; top: -180px; right: -80px;
-  border: 60px solid rgba(212, 164, 55, .09);
+  border: 60px solid rgba(225, 156, 43, .09);
 }
 .hero-ornamen--dua {
   width: 280px; height: 280px; bottom: -150px; left: -60px;
@@ -138,19 +128,20 @@ a { text-decoration: none; }
 .hero-konten { position: relative; z-index: 1; }
 .hero-badge {
   display: inline-block; padding: .45rem 1rem; border-radius: 50rem;
-  background: rgba(38, 24, 16, .72); border: 1px solid rgba(212, 164, 55, .55);
+  background: rgba(5, 18, 42, .72); border: 1px solid rgba(225, 156, 43, .55);
   font-size: .75rem; font-weight: 700; letter-spacing: .02em; margin-bottom: 1.25rem;
   text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
 }
 .hero-judul {
   font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; line-height: 1.1; margin-bottom: 1.25rem;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .4);
+  /* Text-shadow lembut: teks tetap tajam tanpa menutup cahaya lampu emas pendopo. */
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .3);
 }
-.hero-judul span { color: #FFD166; text-shadow: 0 3px 18px rgba(0, 0, 0, .6), 0 1px 4px rgba(0, 0, 0, .5); }
+.hero-judul span { color: #FFD166; text-shadow: 0 2px 14px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .35); }
 .hero-lead {
   font-size: 1.02rem; line-height: 1.8; opacity: 1; max-width: 620px; font-weight: 500;
   color: rgba(255, 255, 255, .97);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, .6), 0 1px 3px rgba(0, 0, 0, .5);
+  text-shadow: 0 1px 9px rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .3);
 }
 .hero-cari { max-width: 640px; margin-top: 1.75rem; }
 .hero-cari .input-group { border-radius: 50rem; overflow: hidden; padding: 4px; background: #fff; }
@@ -164,7 +155,7 @@ a { text-decoration: none; }
 }
 .hero-tag {
   display: inline-block; color: #fff; font-weight: 600;
-  background: rgba(38, 24, 16, .62); border: 1px solid rgba(212, 164, 55, .6);
+  background: rgba(5, 18, 42, .62); border: 1px solid rgba(225, 156, 43, .6);
   border-radius: 50rem; padding: .25rem .75rem; margin: 0 .2rem .3rem 0; font-size: .75rem;
   text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
   transition: background .2s, color .2s, border-color .2s;
@@ -174,11 +165,12 @@ a { text-decoration: none; }
 }
 
 /* Hero sengaja bersih: tanpa lingkaran foto, badge melayang, maupun kotak
-   statistik. Tipografi, kolom pencarian, dan foto Gladag jadi fokus utama. */
+   statistik. Tipografi, kolom pencarian, dan foto senja Pura Mangkunegaran
+   jadi fokus utama. */
 
 /* ---------- Section umum ---------- */
 .bagian { padding: 4.5rem 0; }
-.bagian-galeri, .bagian-kecamatan { background: #F6EFE4; }
+.bagian-galeri, .bagian-kecamatan { background: #F6ECD2; }
 .bagian-header { margin-bottom: 2rem; }
 .section-kicker {
   display: inline-block; color: var(--sogan); font-weight: 700;
@@ -191,7 +183,7 @@ a { text-decoration: none; }
 /* ---------- Placeholder foto ---------- */
 .foto-placeholder {
   position: relative; overflow: hidden;
-  background: linear-gradient(135deg, #5E3A21 0%, var(--sogan-medium) 55%, var(--emas) 130%);
+  background: linear-gradient(135deg, #092048 0%, var(--sogan-medium) 55%, var(--emas) 130%);
   color: rgba(255, 255, 255, .95);
   display: flex; align-items: center; justify-content: center; text-align: center;
   width: 100%; height: 100%;
@@ -217,7 +209,7 @@ a { text-decoration: none; }
   border: 0; border-radius: 16px; overflow: hidden;
   transition: transform .25s ease, box-shadow .25s ease;
 }
-.wisata-card:hover { transform: translateY(-5px); box-shadow: 0 16px 36px rgba(71, 43, 24, .16) !important; }
+.wisata-card:hover { transform: translateY(-5px); box-shadow: 0 16px 36px rgba(9, 32, 72, .16) !important; }
 .wisata-card__gambar { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .wisata-card__gambar img, .wisata-card__gambar .foto-placeholder {
   width: 100%; height: 100%; object-fit: cover;
@@ -252,7 +244,7 @@ a { text-decoration: none; }
 .galeri-cuplikan:hover .galeri-cuplikan__gambar { transform: scale(1.07); }
 .galeri-cuplikan__overlay {
   position: absolute; inset: auto 0 0 0; padding: 2.5rem .8rem .7rem;
-  background: linear-gradient(transparent, rgba(71, 43, 24, .85));
+  background: linear-gradient(transparent, rgba(9, 32, 72, .85));
   color: #fff;
 }
 
@@ -264,7 +256,7 @@ a { text-decoration: none; }
 }
 .cta-panel::after {
   content: ''; position: absolute; width: 260px; height: 260px; border-radius: 50%;
-  border: 40px solid rgba(212, 164, 55, .12); right: -70px; top: -100px;
+  border: 40px solid rgba(225, 156, 43, .12); right: -70px; top: -100px;
 }
 .cta-panel h2 { color: #fff; }
 .cta-panel p { opacity: .85; max-width: 560px; margin: 0 auto 1.5rem; }
@@ -274,7 +266,7 @@ a { text-decoration: none; }
   /* Foto yang sama dipakai dengan overlay lebih gelap untuk halaman dalam */
   background-color: var(--sogan-dark);
   background-image:
-    linear-gradient(120deg, rgba(20, 15, 10, .78), rgba(71, 43, 24, .68) 60%, rgba(123, 75, 42, .58)),
+    linear-gradient(120deg, rgba(4, 12, 30, .78), rgba(9, 32, 72, .68) 60%, rgba(27, 54, 104, .58)),
     url('../img/hero-solo.jpg');
   background-size: cover;
   background-position: center;
@@ -292,7 +284,7 @@ a { text-decoration: none; }
   text-shadow: 0 2px 8px rgba(0, 0, 0, .45);
 }
 .breadcrumb-custom {
-  background: rgba(38, 24, 16, .6); border: 1px solid rgba(212, 164, 55, .35);
+  background: rgba(5, 18, 42, .6); border: 1px solid rgba(225, 156, 43, .35);
   border-radius: 10px; padding: .55rem .9rem; font-size: .78rem; margin-bottom: 1.25rem;
 }
 .breadcrumb-custom .breadcrumb-item a { color: rgba(255, 255, 255, .92); }
@@ -332,7 +324,7 @@ a { text-decoration: none; }
 .form-label { font-size: .82rem; }
 .form-control:focus, .form-select:focus {
   border-color: var(--sogan-light) !important;
-  box-shadow: 0 0 0 .2rem rgba(123, 75, 42, .12) !important;
+  box-shadow: 0 0 0 .2rem rgba(27, 54, 104, .12) !important;
 }
 .tips-panel {
   background: var(--krem); border: 1.5px dashed var(--emas);
@@ -362,7 +354,7 @@ a { text-decoration: none; }
 .detail-info__header { background: linear-gradient(135deg, var(--sogan), var(--sogan-medium)); color: #fff; padding: 1.25rem 1.5rem; }
 .detail-info__header h2 { font-family: 'Playfair Display', serif; font-size: 1.25rem; }
 .detail-info__header .badan-hasil {
-  background: rgba(38, 24, 16, .45); color: #fff; border-color: rgba(212, 164, 55, .6);
+  background: rgba(5, 18, 42, .45); color: #fff; border-color: rgba(225, 156, 43, .6);
 }
 .detail-info__badan { padding: 1.5rem; }
 .info-baris { display: flex; gap: .8rem; margin-bottom: 1.1rem; }
@@ -401,7 +393,7 @@ a { text-decoration: none; }
   position: relative; aspect-ratio: 1; max-width: 420px; margin: auto;
   border-radius: 50%; background: linear-gradient(135deg, var(--sogan), var(--sogan-light));
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 20px 45px rgba(71, 43, 24, .2);
+  box-shadow: 0 20px 45px rgba(9, 32, 72, .2);
 }
 .tentang-visual__lingkaran {
   position: absolute; inset: 12%; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .45);
@@ -423,7 +415,7 @@ a { text-decoration: none; }
   background: #fff; border-radius: 14px; padding: 1.25rem; border-top: 3px solid var(--emas);
   transition: transform .2s, box-shadow .2s;
 }
-.kecamatan-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(71, 43, 24, .12) !important; }
+.kecamatan-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(9, 32, 72, .12) !important; }
 .kecamatan-card__ikon {
   width: 44px; height: 44px; border-radius: 12px; background: var(--krem-tua);
   color: var(--sogan); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: .9rem;
@@ -476,8 +468,8 @@ a { text-decoration: none; }
 /* ---------- Autentikasi ---------- */
 .auth-section {
   min-height: 72vh; display: flex; align-items: center; padding: 3rem 0;
-  background: radial-gradient(circle at 15% 20%, rgba(212, 164, 55, .12), transparent 35%),
-              radial-gradient(circle at 85% 80%, rgba(123, 75, 42, .1), transparent 35%), var(--krem);
+  background: radial-gradient(circle at 15% 20%, rgba(225, 156, 43, .12), transparent 35%),
+              radial-gradient(circle at 85% 80%, rgba(27, 54, 104, .1), transparent 35%), var(--krem);
 }
 .auth-card { background: #fff; border-radius: 18px; padding: 2rem; }
 .auth-card__header { margin-bottom: 1.5rem; }
@@ -527,3 +519,7 @@ a { text-decoration: none; }
   .auth-card { padding: 1.5rem; }
   .footer-jelajah .col-6 { margin-bottom: 1rem; }
 }
+
+/* Logo */
+.brand-logo { width: 56px; height: auto; flex: 0 0 56px; }
+.footer-jelajah .brand-logo { width: 72px; flex-basis: 72px; background: var(--krem); border-radius: 50%; padding: 4px; }

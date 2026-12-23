@@ -17,7 +17,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Custom -->
   {% load static %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261211">
+  <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261224">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -25,7 +26,7 @@
   <nav class="navbar navbar-expand-lg sticky-top navbar-jelajah" aria-label="Navigasi utama">
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'wisata:home' %}">
-        <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+        <img src="{% static 'img/logo.png' %}" alt="" class="brand-logo">
         <span class="brand-teks">
           <span class="brand-nama">Jelajah Solo</span>
           <span class="brand-tagline">Direktori &amp; Berita Wisata</span>
@@ -143,7 +144,7 @@
       <div class="row g-4">
         <div class="col-lg-4">
           <div class="d-flex align-items-center gap-2 mb-3">
-            <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+            <img src="{% static 'img/logo.png' %}" alt="" class="brand-logo">
             <span class="brand-nama fs-5">Jelajah Solo</span>
           </div>
           <p class="footer-teks">
@@ -197,7 +198,7 @@
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-  <script src="{% static 'js/main.js' %}?v=20261211"></script>
+  <script src="{% static 'js/main.js' %}?v=20261224"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
