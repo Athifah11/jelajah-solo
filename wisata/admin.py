@@ -1,6 +1,7 @@
+
 from django.contrib import admin
 
-from .models import Galeri, Kategori, PesanKontak, Wisata
+from .models import Galeri, Kategori, PesanKontak, Wisata, Ulasan
 
 
 @admin.register(Kategori)
@@ -44,3 +45,11 @@ class PesanKontakAdmin(admin.ModelAdmin):
     list_editable = ('sudah_dibaca',)
     readonly_fields = ('tanggal_kirim',)
     date_hierarchy = 'tanggal_kirim'
+
+
+@admin.register(Ulasan)
+class UlasanAdmin(admin.ModelAdmin):
+    list_display = ('wisata', 'pengguna', 'rating', 'tanggal_dibuat')
+    list_filter = ('rating', 'tanggal_dibuat')
+    search_fields = ('wisata__nama_wisata', 'pengguna__username', 'komentar')
+    readonly_fields = ('tanggal_dibuat', 'tanggal_diubah')

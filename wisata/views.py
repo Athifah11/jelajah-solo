@@ -1,3 +1,4 @@
+
 """
 View-layer aplikasi Jelajah Solo (arsitektur MVT).
 """
@@ -7,16 +8,25 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, Avg
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import GaleriForm, KontakForm, LoginForm, RegisterForm, WisataForm
-from .models import Galeri, Kategori, PesanKontak, Wisata
+from .forms import (
+    GaleriForm,
+    KontakForm,
+    LoginForm,
+    RegisterForm,
+    WisataForm,
+    UlasanForm,
+)
+from .models import Galeri, Kategori, PesanKontak, Wisata, Ulasan
+
 
 # ---------------------------------------------------------------------------
 # Data statis untuk halaman Tentang -- SILAKAN EDIT BAGIAN INI
 # ---------------------------------------------------------------------------
+
 KECAMATAN_INFO = [
     {
         'nama': 'Banjarsari',
@@ -67,8 +77,11 @@ TIM_PENGEMBANG = [
         'peran': 'Database & Testing',
     },
 ]
-# ---------------------------------------------------------------------------
 
+
+# ---------------------------------------------------------------------------
+# Fungsi bantuan
+# ---------------------------------------------------------------------------
 
 def _bisa_ubah(user, objek, nama_field='penulis'):
     """Cek kepemilikan: pemilik data atau superuser yang boleh mengubah."""
@@ -85,6 +98,7 @@ def _bisa_ubah(user, objek, nama_field='penulis'):
 def home(request):
     wisata_terbaru = Wisata.objects.select_related('kategori', 'penulis')[:6]
     galeri_terbaru = Galeri.objects.select_related('pengunggah')[:4]
+
     konteks = {
         'wisata_terbaru': wisata_terbaru,
         'galeri_terbaru': galeri_terbaru,
@@ -92,6 +106,7 @@ def home(request):
         'total_kategori': Kategori.objects.count(),
         'total_galeri': Galeri.objects.count(),
     }
+
     return render(request, 'home.html', konteks)
 
 
@@ -114,6 +129,7 @@ def daftar_wisata(request):
 
     if kategori_filter:
         qs = qs.filter(kategori__slug=kategori_filter)
+
     if kecamatan_filter:
         qs = qs.filter(kecamatan=kecamatan_filter)
 
@@ -130,14 +146,68 @@ def daftar_wisata(request):
         'total_hasil': paginator.count,
         'ada_filter': bool(kategori_filter or kecamatan_filter),
     }
+
     return render(request, 'wisata/list.html', konteks)
 
 
 def detail_wisata(request, slug):
     wisata = get_object_or_404(
-        Wisata.objects.select_related('kategori', 'penulis'), slug=slug
+        Wisata.objects.select_related('kategori', 'penulis'),
+        slug=slug
     )
-    return render(request, 'wisata/detail.html', {'wisata': wisata})
+
+    sudah_memberi_ulasan = False
+    form_ulasan = UlasanForm()
+
+    if request.user.is_authenticated:
+        sudah_memberi_ulasan = Ulasan.objects.filter(
+            wisata=wisata,
+            pengguna=request.user
+        ).exists()
+
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            messages.error(
+                request,
+                'Silakan login terlebih dahulu untuk memberikan ulasan.'
+            )
+            return redirect('wisata:login')
+
+        if sudah_memberi_ulasan:
+            messages.warning(
+                request,
+                'Kamu sudah memberikan ulasan untuk tempat wisata ini.'
+            )
+        else:
+            form_ulasan = UlasanForm(request.POST)
+
+            if form_ulasan.is_valid():
+                ulasan = form_ulasan.save(commit=False)
+                ulasan.wisata = wisata
+                ulasan.pengguna = request.user
+                ulasan.save()
+
+                messages.success(
+                    request,
+                    'Terima kasih! Rating dan ulasan berhasil dikirim.'
+                )
+
+                return redirect(wisata.get_absolute_url())
+
+    ulasan_list = wisata.ulasan.select_related('pengguna').all()
+
+    rata_rata_rating = ulasan_list.aggregate(
+        rata_rata=Avg('rating')
+    )['rata_rata'] or 0
+
+    return render(request, 'wisata/detail.html', {
+        'wisata': wisata,
+        'ulasan_list': ulasan_list,
+        'form_ulasan': form_ulasan,
+        'jumlah_ulasan': ulasan_list.count(),
+        'rata_rata_rating': rata_rata_rating,
+        'sudah_memberi_ulasan': sudah_memberi_ulasan,
+    })
 
 
 # ---------------------------------------------------------------------------
@@ -148,16 +218,21 @@ def detail_wisata(request, slug):
 def tambah_wisata(request):
     if request.method == 'POST':
         form = WisataForm(request.POST, request.FILES)
+
         if form.is_valid():
             wisata = form.save(commit=False)
             wisata.penulis = request.user
             wisata.save()
+
             messages.success(
                 request,
                 f'Wisata "{wisata.nama_wisata}" berhasil ditambahkan.',
             )
+
             return redirect(wisata.get_absolute_url())
+
         messages.error(request, 'Gagal menyimpan. Silakan periksa kembali isian form.')
+
     else:
         form = WisataForm()
 
@@ -180,13 +255,19 @@ def edit_wisata(request, slug):
 
     if request.method == 'POST':
         form = WisataForm(request.POST, request.FILES, instance=wisata)
+
         if form.is_valid():
             tersimpan = form.save()
+
             messages.success(
-                request, f'Perubahan pada "{tersimpan.nama_wisata}" berhasil disimpan.'
+                request,
+                f'Perubahan pada "{tersimpan.nama_wisata}" berhasil disimpan.'
             )
+
             return redirect(tersimpan.get_absolute_url())
+
         messages.error(request, 'Gagal menyimpan. Silakan periksa kembali isian form.')
+
     else:
         form = WisataForm(instance=wisata)
 
@@ -211,6 +292,7 @@ def hapus_wisata(request, slug):
     if request.method == 'POST':
         nama = wisata.nama_wisata
         wisata.delete()
+
         messages.success(request, f'Wisata "{nama}" berhasil dihapus.')
         return redirect('wisata:dashboard')
 
@@ -257,13 +339,17 @@ def galeri(request):
         if not request.user.is_authenticated:
             messages.error(request, 'Silakan login terlebih dahulu untuk mengunggah foto.')
             return redirect('wisata:login')
+
         form = GaleriForm(request.POST, request.FILES)
+
         if form.is_valid():
             foto = form.save(commit=False)
             foto.pengunggah = request.user
             foto.save()
+
             messages.success(request, f'Foto "{foto.judul}" berhasil diunggah.')
             return redirect('wisata:galeri')
+
         messages.error(request, 'Gagal mengunggah foto. Periksa kembali isian form.')
 
     foto_list = Galeri.objects.select_related('pengunggah')
@@ -282,12 +368,14 @@ def galeri(request):
 @require_POST
 def hapus_galeri(request, pk):
     foto = get_object_or_404(Galeri, pk=pk)
+
     if not _bisa_ubah(request.user, foto, 'pengunggah'):
         messages.error(request, 'Anda tidak memiliki izin untuk menghapus foto ini.')
     else:
         judul = foto.judul
         foto.delete()
         messages.success(request, f'Foto "{judul}" berhasil dihapus.')
+
     return redirect('wisata:galeri')
 
 
@@ -298,15 +386,20 @@ def hapus_galeri(request, pk):
 def kontak(request):
     if request.method == 'POST':
         form = KontakForm(request.POST)
+
         if form.is_valid():
             pesan = form.save()
+
             messages.success(
                 request,
                 f'Terima kasih {pesan.nama}! Pesan Anda sudah kami terima '
                 'dan akan segera kami balas.',
             )
+
             return redirect('wisata:kontak')
+
         messages.error(request, 'Pesan gagal dikirim. Silakan periksa kembali isian form.')
+
     else:
         form = KontakForm()
 
@@ -323,15 +416,20 @@ def register(request):
 
     if request.method == 'POST':
         form = RegisterForm(request.POST)
+
         if form.is_valid():
             pengguna = form.save()
             login(request, pengguna)
+
             messages.success(
                 request,
                 'Selamat datang di Jelajah Solo! Akun Anda berhasil dibuat.',
             )
+
             return redirect('wisata:dashboard')
+
         messages.error(request, 'Pendaftaran gagal. Silakan periksa kembali isian form.')
+
     else:
         form = RegisterForm()
 
@@ -355,16 +453,22 @@ class JelajahLogoutView(LogoutView):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             messages.info(request, 'Anda telah keluar. Sampai jumpa lagi!')
+
         return super().dispatch(request, *args, **kwargs)
 
 
 @login_required
 def dashboard(request):
-    wisata_saya = Wisata.objects.filter(penulis=request.user).select_related('kategori')
+    wisata_saya = Wisata.objects.filter(
+        penulis=request.user
+    ).select_related('kategori')
+
     return render(request, 'dashboard.html', {
         'wisata_saya': wisata_saya,
         'total_wisata_saya': wisata_saya.count(),
-        'total_galeri_saya': Galeri.objects.filter(pengunggah=request.user).count(),
+        'total_galeri_saya': Galeri.objects.filter(
+            pengunggah=request.user
+        ).count(),
         'pesan_baru': (
             PesanKontak.objects.filter(sudah_dibaca=False).count()
             if request.user.is_superuser else 0
