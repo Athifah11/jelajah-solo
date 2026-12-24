@@ -1,3 +1,4 @@
+
 """
 Model-model utama aplikasi Jelajah Solo.
 
@@ -5,6 +6,7 @@ Empat model berelasi:
     Kategori    -> (dipakai oleh) Wisata
     User        -> (penulis, diperbarui_oleh) Wisata, (pengunggah) Galeri
     PesanKontak -> pesan masuk dari pengunjung
+    Ulasan    -> rating dan komentar pengunjung
 """
 
 from django.contrib.auth.models import User
@@ -12,6 +14,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class Kategori(models.Model):
@@ -46,7 +49,6 @@ class Wisata(models.Model):
         ('Laweyan', 'Laweyan'),
         ('Pasar Kliwon', 'Pasar Kliwon'),
         ('Serengan', 'Serengan'),
-        # Solo Raya — untuk destinasi di perbatasan barat Kota Surakarta
         ('Kartasura (Perbatasan Solo)', 'Kartasura (Perbatasan Solo)'),
     ]
 
@@ -150,3 +152,38 @@ class PesanKontak(models.Model):
 
     def __str__(self):
         return f'{self.subjek} -- {self.nama}'
+        return f'{self.subjek} -- {self.nama}'
+
+
+class Ulasan(models.Model):
+    wisata = models.ForeignKey(
+        Wisata,
+        on_delete=models.CASCADE,
+        related_name='ulasan'
+    )
+    pengguna = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='ulasan_wisata'
+    )
+    rating = models.PositiveSmallIntegerField(
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(5)
+        ]
+    )
+    komentar = models.TextField()
+    tanggal_dibuat = models.DateTimeField(auto_now_add=True)
+    tanggal_diubah = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-tanggal_dibuat']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['wisata', 'pengguna'],
+                name='unik_ulasan_per_pengguna_wisata'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.pengguna} - {self.wisata} ({self.rating}/5)'

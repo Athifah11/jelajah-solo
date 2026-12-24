@@ -1,0 +1,246 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Budaya & Sejarah | Jelajah Solo{% endblock %}
+
+{% block content %}
+{% get_media_prefix as MEDIA_PREFIX %}
+
+<!-- HEADER -->
+<section class="halaman-hero">
+  <div class="container">
+
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb breadcrumb-custom mb-3">
+        <li class="breadcrumb-item">
+          <a href="{% url 'wisata:home' %}">Beranda</a>
+        </li>
+        <li class="breadcrumb-item active">
+          Budaya & Sejarah
+        </li>
+      </ol>
+    </nav>
+
+    <span class="section-kicker text-white">
+      Mengenal Warisan Budaya
+    </span>
+
+    <h1 class="halaman-judul text-white">
+      Budaya dan Sejarah Kota Solo
+    </h1>
+
+    <p class="halaman-lead">
+      Mengenal kekayaan sejarah, tradisi, dan peninggalan
+      budaya yang menjadi identitas Kota Surakarta.
+    </p>
+
+  </div>
+</section>
+
+<!-- PENGENALAN -->
+<section class="bagian container">
+
+  <div class="text-center mb-5">
+
+    <span class="section-kicker">
+      Warisan Surakarta
+    </span>
+
+    <h2 class="section-judul">
+      Menelusuri Jejak Sejarah Solo
+    </h2>
+
+    <p class="section-deskripsi mx-auto">
+      Kota Solo memiliki kekayaan budaya yang masih
+      dijaga hingga sekarang. Keraton, pura, dan museum
+      menjadi bagian penting dari sejarah Surakarta.
+    </p>
+
+  </div>
+
+  <div class="row g-4">
+
+    <!-- KERATON SURAKARTA -->
+    <div class="col-md-6 col-lg-4">
+
+      <div class="wisata-card h-100 shadow-sm">
+
+        <img
+          src="{{ MEDIA_PREFIX }}wisata/keraton-surakarta-hadiningrat.jpg"
+          class="w-100"
+          style="height:230px; object-fit:cover;"
+          alt="Keraton Surakarta"
+        >
+
+        <div class="p-4">
+
+          <span class="section-kicker">
+            Sejarah Kerajaan
+          </span>
+
+          <h3 class="h5 mt-2">
+            Keraton Surakarta Hadiningrat
+          </h3>
+
+          <p class="text-muted">
+            Keraton Surakarta Hadiningrat merupakan
+            istana Kasunanan Surakarta yang didirikan
+            pada tahun 1745 oleh Pakubuwono II.
+
+            Keraton ini menjadi salah satu pusat
+            kebudayaan Jawa dan menyimpan berbagai
+            peninggalan sejarah.
+          </p>
+
+          <p class="small text-muted">
+            <i class="bi bi-geo-alt-fill"></i>
+            Pasar Kliwon, Surakarta
+          </p>
+
+          <a
+            href="{% url 'wisata:cari' %}?q=Keraton"
+            class="btn btn-outline-sogan rounded-pill"
+          >
+            Informasi Wisata
+            <i class="bi bi-arrow-right"></i>
+          </a>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- PURA MANGKUNEGARAN -->
+    <div class="col-md-6 col-lg-4">
+
+      <div class="wisata-card h-100 shadow-sm">
+
+        <img
+          src="{{ MEDIA_PREFIX }}wisata/pura-mangkunegaran.jpg"
+          class="w-100"
+          style="height:230px; object-fit:cover;"
+          alt="Pura Mangkunegaran"
+        >
+
+        <div class="p-4">
+
+          <span class="section-kicker">
+            Istana Budaya
+          </span>
+
+          <h3 class="h5 mt-2">
+            Pura Mangkunegaran
+          </h3>
+
+          <p class="text-muted">
+            Pura Mangkunegaran merupakan istana
+            Kadipaten Mangkunegaran yang didirikan
+            pada tahun 1757 oleh Mangkunegara I.
+
+            Tempat ini dikenal dengan arsitektur
+            Jawa, Pendopo Agung, dan koleksi
+            peninggalan seni budaya.
+          </p>
+
+          <p class="small text-muted">
+            <i class="bi bi-geo-alt-fill"></i>
+            Banjarsari, Surakarta
+          </p>
+
+          <a
+            href="{% url 'wisata:cari' %}?q=Mangkunegaran"
+            class="btn btn-outline-sogan rounded-pill"
+          >
+            Informasi Wisata
+            <i class="bi bi-arrow-right"></i>
+          </a>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- MUSEUM RADYA PUSTAKA -->
+    <div class="col-md-6 col-lg-4">
+
+      <div class="wisata-card h-100 shadow-sm">
+
+                <img
+          src="{{ MEDIA_PREFIX }}wisata/museum-radya-pustaka.jpg"
+          alt="Museum Radya Pustaka"
+          class="w-100"
+          style="height:230px; object-fit:cover;"
+        >
+
+        <div class="p-4">
+
+          <span class="section-kicker">
+            Museum Sejarah
+          </span>
+
+          <h3 class="h5 mt-2">
+            Museum Radya Pustaka
+          </h3>
+
+          <p class="text-muted">
+            Museum Radya Pustaka merupakan museum
+            bersejarah di Kota Solo yang menyimpan
+            berbagai koleksi peninggalan masa lampau.
+
+            Koleksinya meliputi naskah kuno, buku,
+            benda bersejarah, dan peninggalan
+            kebudayaan Jawa.
+          </p>
+
+          <p class="small text-muted">
+            <i class="bi bi-geo-alt-fill"></i>
+            Sriwedari, Laweyan, Surakarta
+          </p>
+
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Museum+Radya+Pustaka+Surakarta"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-sogan rounded-pill"
+          >
+            Lihat Lokasi
+            <i class="bi bi-arrow-right"></i>
+          </a>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PENUTUP -->
+<section class="bagian bagian-galeri">
+
+  <div class="container text-center">
+
+    <span class="section-kicker">
+      Jelajahi Solo
+    </span>
+
+    <h2 class="section-judul">
+      Lestarikan Budaya, Kenali Sejarah
+    </h2>
+
+    <p class="section-deskripsi mx-auto">
+      Mari mengenal dan menjaga warisan budaya
+      Kota Solo agar tetap dikenal oleh generasi
+      mendatang.
+    </p>
+
+    <a
+      href="{% url 'wisata:daftar' %}"
+      class="btn btn-sogan rounded-pill px-4 mt-4"
+    >
+      Jelajahi Destinasi Lainnya
+    </a>
+
+  </div>
+
+</section>
+
+{% endblock %}

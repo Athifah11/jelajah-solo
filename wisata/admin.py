@@ -1,7 +1,8 @@
+
 from django.contrib import admin
 from django.db.models import Count
 
-from .models import Galeri, Kategori, PesanKontak, Wisata
+from .models import Galeri, Kategori, PesanKontak, Wisata, Ulasan
 
 
 class GaleriInline(admin.TabularInline):
@@ -99,3 +100,11 @@ class PesanKontakAdmin(admin.ModelAdmin):
     def tandai_sudah_dibaca(self, request, queryset):
         updated = queryset.update(sudah_dibaca=True)
         self.message_user(request, f'{updated} pesan ditandai sudah dibaca.')
+
+
+@admin.register(Ulasan)
+class UlasanAdmin(admin.ModelAdmin):
+    list_display = ('wisata', 'pengguna', 'rating', 'tanggal_dibuat')
+    list_filter = ('rating', 'tanggal_dibuat')
+    search_fields = ('wisata__nama_wisata', 'pengguna__username', 'komentar')
+    readonly_fields = ('tanggal_dibuat', 'tanggal_diubah')

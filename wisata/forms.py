@@ -1,3 +1,4 @@
+
 """
 Form-form ModelForm dengan gaya Bootstrap 5.
 
@@ -11,7 +12,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
-from .models import Galeri, PesanKontak, Wisata
+from .models import Galeri, PesanKontak, Wisata, Ulasan
 
 ALLOWED_IMAGE_EXT = {'.jpg', '.jpeg', '.png', '.webp'}
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
@@ -173,3 +174,28 @@ class RegisterForm(BootstrapFormMixin, UserCreationForm):
         if email and User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Email ini sudah terdaftar. Silakan gunakan email lain.')
         return email
+        return email
+
+
+class UlasanForm(BootstrapFormMixin, forms.ModelForm):
+    rating = forms.TypedChoiceField(
+        choices=[
+            (5, '★★★★★ - Sangat Baik'),
+            (4, '★★★★ - Baik'),
+            (3, '★★★ - Cukup'),
+            (2, '★★ - Kurang'),
+            (1, '★ - Sangat Kurang'),
+        ],
+        coerce=int,
+        label='Rating',
+    )
+
+    class Meta:
+        model = Ulasan
+        fields = ['rating', 'komentar']
+        widgets = {
+            'komentar': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'Bagaimana pengalaman kamu mengunjungi tempat ini?',
+            }),
+        }

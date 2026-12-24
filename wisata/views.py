@@ -7,17 +7,25 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Avg, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from .forms import GaleriForm, KontakForm, LoginForm, RegisterForm, WisataForm
-from .models import Galeri, Kategori, PesanKontak, Wisata
+from .forms import (
+    GaleriForm,
+    KontakForm,
+    LoginForm,
+    RegisterForm,
+    UlasanForm,
+    WisataForm,
+)
+from .models import Galeri, Kategori, PesanKontak, Ulasan, Wisata
 
 # ---------------------------------------------------------------------------
 # Data statis untuk halaman Tentang -- SILAKAN EDIT BAGIAN INI
 # ---------------------------------------------------------------------------
+
 KECAMATAN_INFO = [
     {
         'nama': 'Banjarsari',
@@ -63,13 +71,16 @@ TIM_PENGEMBANG = [
         'peran': 'UI/UX & Konten Wisata',
     },
     {
-        'nama': '[Nama Anggota 3]',
-        'nim': '[NIM Anggota 3]',
+        'nama': 'Qusnul Refalina',
+        'nim': 'A710240071',
         'peran': 'Database & Testing',
     },
 ]
-# ---------------------------------------------------------------------------
 
+
+# ---------------------------------------------------------------------------
+# Fungsi bantuan
+# ---------------------------------------------------------------------------
 
 def _bisa_ubah(user, objek, nama_field='penulis'):
     """Cek kepemilikan: pemilik data atau superuser yang boleh mengubah."""
@@ -102,6 +113,10 @@ def about(request):
         'kecamatan_info': KECAMATAN_INFO,
         'tim_pengembang': TIM_PENGEMBANG,
     })
+
+
+def budaya(request):
+    return render(request, 'budaya.html')
 
 
 # ---------------------------------------------------------------------------
@@ -144,10 +159,55 @@ def detail_wisata(request, slug):
         Wisata.objects.select_related('kategori', 'penulis', 'diperbarui_oleh'),
         slug=slug,
     )
+
+    sudah_memberi_ulasan = False
+    form_ulasan = UlasanForm()
+
+    if request.user.is_authenticated:
+        sudah_memberi_ulasan = Ulasan.objects.filter(
+            wisata=wisata,
+            pengguna=request.user,
+        ).exists()
+
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            messages.error(
+                request,
+                'Silakan login terlebih dahulu untuk memberikan ulasan.',
+            )
+            return redirect('wisata:login')
+
+        if sudah_memberi_ulasan:
+            messages.warning(
+                request,
+                'Kamu sudah memberikan ulasan untuk tempat wisata ini.',
+            )
+        else:
+            form_ulasan = UlasanForm(request.POST)
+            if form_ulasan.is_valid():
+                ulasan = form_ulasan.save(commit=False)
+                ulasan.wisata = wisata
+                ulasan.pengguna = request.user
+                ulasan.save()
+
+                messages.success(
+                    request,
+                    'Terima kasih! Rating dan ulasan berhasil dikirim.',
+                )
+                return redirect(wisata.get_absolute_url())
+
+    ulasan_list = wisata.ulasan.select_related('pengguna').all()
+    rata_rata_rating = ulasan_list.aggregate(rata_rata=Avg('rating'))['rata_rata'] or 0
     galeri_terkait = wisata.galeri_foto.select_related('pengunggah')
+
     return render(request, 'wisata/detail.html', {
         'wisata': wisata,
         'galeri_terkait': galeri_terkait,
+        'ulasan_list': ulasan_list,
+        'form_ulasan': form_ulasan,
+        'jumlah_ulasan': ulasan_list.count(),
+        'rata_rata_rating': rata_rata_rating,
+        'sudah_memberi_ulasan': sudah_memberi_ulasan,
     })
 
 
@@ -197,7 +257,8 @@ def edit_wisata(request, slug):
             tersimpan.diperbarui_oleh = request.user
             tersimpan.save()
             messages.success(
-                request, f'Perubahan pada "{tersimpan.nama_wisata}" berhasil disimpan.'
+                request,
+                f'Perubahan pada "{tersimpan.nama_wisata}" berhasil disimpan.',
             )
             return redirect(tersimpan.get_absolute_url())
         messages.error(request, 'Gagal menyimpan. Silakan periksa kembali isian form.')
@@ -273,6 +334,7 @@ def galeri(request):
         if not request.user.is_authenticated:
             messages.error(request, 'Silakan login terlebih dahulu untuk mengunggah foto.')
             return redirect('wisata:login')
+
         form = GaleriForm(request.POST, request.FILES)
         if form.is_valid():
             foto = form.save(commit=False)
@@ -377,13 +439,13 @@ class JelajahLogoutView(LogoutView):
 @login_required
 def dashboard(request):
     q = request.GET.get('q', '').strip()
-    wisata_saya = Wisata.objects.filter(penulis=request.user).select_related('kategori')
+    all_wisata_saya = Wisata.objects.filter(penulis=request.user)
+    wisata_saya = all_wisata_saya.select_related('kategori')
     if q:
         wisata_saya = wisata_saya.filter(
             Q(nama_wisata__icontains=q) | Q(kecamatan__icontains=q)
         )
 
-    all_wisata_saya = Wisata.objects.filter(penulis=request.user)
     pesan_qs = PesanKontak.objects.all() if request.user.is_superuser else PesanKontak.objects.none()
 
     return render(request, 'dashboard.html', {
