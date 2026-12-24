@@ -3,13 +3,14 @@
 Model-model utama aplikasi Jelajah Solo.
 
 Empat model berelasi:
-    Kategori  -> (dipakai oleh) Wisata
-    User      -> (penulis) Wisata, (pengunggah) Galeri
+    Kategori    -> (dipakai oleh) Wisata
+    User        -> (penulis, diperbarui_oleh) Wisata, (pengunggah) Galeri
     PesanKontak -> pesan masuk dari pengunjung
     Ulasan    -> rating dan komentar pengunjung
 """
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -60,6 +61,13 @@ class Wisata(models.Model):
     penulis = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='wisata_ditulis'
     )
+    diperbarui_oleh = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='wisata_diperbarui',
+    )
     deskripsi = models.TextField()
     alamat = models.TextField()
     harga_tiket = models.CharField(max_length=150)
@@ -67,11 +75,12 @@ class Wisata(models.Model):
     fasilitas = models.TextField()
     foto = models.ImageField(upload_to='wisata/', blank=True, null=True)
     google_maps = models.URLField(max_length=500, blank=True, null=True)
+    is_unggulan = models.BooleanField(default=False)
     tanggal_dibuat = models.DateTimeField(auto_now_add=True)
     tanggal_diperbarui = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['-tanggal_dibuat']
+        ordering = ['-is_unggulan', '-tanggal_dibuat']
         verbose_name = 'Wisata'
         verbose_name_plural = 'Daftar Wisata'
 
@@ -80,6 +89,16 @@ class Wisata(models.Model):
 
     def get_absolute_url(self):
         return reverse('wisata:detail', kwargs={'slug': self.slug})
+
+    def clean(self):
+        if self.jam_operasional and len(self.jam_operasional.strip()) < 4:
+            raise ValidationError({'jam_operasional': 'Jam operasional terlalu singkat.'})
+
+    @property
+    def fasilitas_list(self):
+        if not self.fasilitas:
+            return []
+        return [item.strip() for item in self.fasilitas.split(',') if item.strip()]
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -94,6 +113,13 @@ class Wisata(models.Model):
 
 
 class Galeri(models.Model):
+    wisata = models.ForeignKey(
+        Wisata,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='galeri_foto',
+    )
     judul = models.CharField(max_length=200)
     keterangan = models.TextField(blank=True)
     gambar = models.ImageField(upload_to='galeri/')
@@ -125,6 +151,7 @@ class PesanKontak(models.Model):
         verbose_name_plural = 'Pesan Masuk'
 
     def __str__(self):
+        return f'{self.subjek} -- {self.nama}'
         return f'{self.subjek} -- {self.nama}'
 
 
