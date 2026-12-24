@@ -9,6 +9,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import GaleriForm, KontakForm, LoginForm, RegisterForm, WisataForm
@@ -84,13 +85,14 @@ def _bisa_ubah(user, objek, nama_field='penulis'):
 
 def home(request):
     wisata_terbaru = Wisata.objects.select_related('kategori', 'penulis')[:6]
-    galeri_terbaru = Galeri.objects.select_related('pengunggah')[:4]
+    galeri_terbaru = Galeri.objects.select_related('pengunggah', 'wisata')[:4]
     konteks = {
         'wisata_terbaru': wisata_terbaru,
         'galeri_terbaru': galeri_terbaru,
         'total_wisata': Wisata.objects.count(),
         'total_kategori': Kategori.objects.count(),
         'total_galeri': Galeri.objects.count(),
+        'total_unggulan': Wisata.objects.filter(is_unggulan=True).count(),
     }
     return render(request, 'home.html', konteks)
 
@@ -111,11 +113,14 @@ def daftar_wisata(request):
 
     kategori_filter = request.GET.get('kategori', '').strip()
     kecamatan_filter = request.GET.get('kecamatan', '').strip()
+    unggulan_filter = request.GET.get('unggulan', '').strip()
 
     if kategori_filter:
         qs = qs.filter(kategori__slug=kategori_filter)
     if kecamatan_filter:
         qs = qs.filter(kecamatan=kecamatan_filter)
+    if unggulan_filter == '1':
+        qs = qs.filter(is_unggulan=True)
 
     paginator = Paginator(qs, 6)
     page_obj = paginator.get_page(request.GET.get('page'))
@@ -127,17 +132,23 @@ def daftar_wisata(request):
         'kecamatan_list': [pil[0] for pil in Wisata.KECAMATAN_CHOICES],
         'kategori_filter': kategori_filter,
         'kecamatan_filter': kecamatan_filter,
+        'unggulan_filter': unggulan_filter,
         'total_hasil': paginator.count,
-        'ada_filter': bool(kategori_filter or kecamatan_filter),
+        'ada_filter': bool(kategori_filter or kecamatan_filter or unggulan_filter == '1'),
     }
     return render(request, 'wisata/list.html', konteks)
 
 
 def detail_wisata(request, slug):
     wisata = get_object_or_404(
-        Wisata.objects.select_related('kategori', 'penulis'), slug=slug
+        Wisata.objects.select_related('kategori', 'penulis', 'diperbarui_oleh'),
+        slug=slug,
     )
-    return render(request, 'wisata/detail.html', {'wisata': wisata})
+    galeri_terkait = wisata.galeri_foto.select_related('pengunggah')
+    return render(request, 'wisata/detail.html', {
+        'wisata': wisata,
+        'galeri_terkait': galeri_terkait,
+    })
 
 
 # ---------------------------------------------------------------------------
@@ -151,6 +162,7 @@ def tambah_wisata(request):
         if form.is_valid():
             wisata = form.save(commit=False)
             wisata.penulis = request.user
+            wisata.diperbarui_oleh = request.user
             wisata.save()
             messages.success(
                 request,
@@ -181,7 +193,9 @@ def edit_wisata(request, slug):
     if request.method == 'POST':
         form = WisataForm(request.POST, request.FILES, instance=wisata)
         if form.is_valid():
-            tersimpan = form.save()
+            tersimpan = form.save(commit=False)
+            tersimpan.diperbarui_oleh = request.user
+            tersimpan.save()
             messages.success(
                 request, f'Perubahan pada "{tersimpan.nama_wisata}" berhasil disimpan.'
             )
@@ -196,7 +210,7 @@ def edit_wisata(request, slug):
         'judul_halaman': 'Edit Wisata',
         'sub_judul': f'Perbarui informasi "{wisata.nama_wisata}".',
         'tombol_submit': 'Simpan Perubahan',
-        'form_action': wisata.get_absolute_url(),
+        'form_action': reverse('wisata:edit', kwargs={'slug': wisata.slug}),
     })
 
 
@@ -231,6 +245,8 @@ def cari(request):
             | Q(deskripsi__icontains=kata_kunci)
             | Q(alamat__icontains=kata_kunci)
             | Q(kecamatan__icontains=kata_kunci)
+            | Q(fasilitas__icontains=kata_kunci)
+            | Q(kategori__nama__icontains=kata_kunci)
         ).distinct()
     else:
         hasil = hasil.none()
@@ -266,7 +282,7 @@ def galeri(request):
             return redirect('wisata:galeri')
         messages.error(request, 'Gagal mengunggah foto. Periksa kembali isian form.')
 
-    foto_list = Galeri.objects.select_related('pengunggah')
+    foto_list = Galeri.objects.select_related('pengunggah', 'wisata')
     paginator = Paginator(foto_list, 12)
     page_obj = paginator.get_page(request.GET.get('page'))
 
@@ -360,13 +376,22 @@ class JelajahLogoutView(LogoutView):
 
 @login_required
 def dashboard(request):
+    q = request.GET.get('q', '').strip()
     wisata_saya = Wisata.objects.filter(penulis=request.user).select_related('kategori')
+    if q:
+        wisata_saya = wisata_saya.filter(
+            Q(nama_wisata__icontains=q) | Q(kecamatan__icontains=q)
+        )
+
+    all_wisata_saya = Wisata.objects.filter(penulis=request.user)
+    pesan_qs = PesanKontak.objects.all() if request.user.is_superuser else PesanKontak.objects.none()
+
     return render(request, 'dashboard.html', {
         'wisata_saya': wisata_saya,
-        'total_wisata_saya': wisata_saya.count(),
+        'q': q,
+        'total_wisata_saya': all_wisata_saya.count(),
+        'total_unggulan_saya': all_wisata_saya.filter(is_unggulan=True).count(),
         'total_galeri_saya': Galeri.objects.filter(pengunggah=request.user).count(),
-        'pesan_baru': (
-            PesanKontak.objects.filter(sudah_dibaca=False).count()
-            if request.user.is_superuser else 0
-        ),
+        'pesan_baru': pesan_qs.filter(sudah_dibaca=False).count() if request.user.is_superuser else 0,
+        'pesan_terbaca': pesan_qs.filter(sudah_dibaca=True).count() if request.user.is_superuser else 0,
     })
