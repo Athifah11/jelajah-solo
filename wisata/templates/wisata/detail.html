@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 {% load wisata_tags %}
 {% block title %}{{ wisata.nama_wisata }} | Jelajah Solo{% endblock %}
@@ -104,6 +105,111 @@
     </div>
   </div>
 
+  <!-- Rating dan ulasan pengunjung -->
+  <div class="detail-panel shadow-sm mt-4" id="ulasan">
+    <h2 class="detail-panel__judul">
+      <i class="bi bi-star-fill me-2"></i>Rating dan Ulasan Pengunjung
+    </h2>
+
+    <div class="bg-light rounded-3 p-4 mb-4">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div>
+          <div class="text-warning fs-2 fw-bold">
+            {{ rata_rata_rating|floatformat:1 }} / 5
+          </div>
+          <div class="text-warning">★★★★★</div>
+        </div>
+        <div>
+          <h5 class="mb-1">Rating Pengunjung</h5>
+          <p class="text-muted mb-0">
+            Berdasarkan {{ jumlah_ulasan }} ulasan pengunjung.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {% if user.is_authenticated %}
+      {% if sudah_memberi_ulasan %}
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>
+          Kamu sudah memberikan ulasan untuk tempat wisata ini.
+        </div>
+      {% else %}
+        <h5 class="mb-3">Bagikan Pengalamanmu</h5>
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label for="{{ form_ulasan.rating.id_for_label }}" class="form-label">
+              Berikan Rating
+            </label>
+            {{ form_ulasan.rating }}
+            {% for error in form_ulasan.rating.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form_ulasan.komentar.id_for_label }}" class="form-label">
+              Tulis Ulasan
+            </label>
+            {{ form_ulasan.komentar }}
+            {% for error in form_ulasan.komentar.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-emas">
+            <i class="bi bi-send me-2"></i>Kirim Ulasan
+          </button>
+        </form>
+      {% endif %}
+    {% else %}
+      <div class="alert alert-warning">
+        Silakan <a href="{% url 'wisata:login' %}">login</a>
+        terlebih dahulu untuk memberikan rating dan ulasan.
+      </div>
+    {% endif %}
+
+    <hr class="my-4">
+
+    <h5 class="mb-3">Ulasan Pengunjung ({{ jumlah_ulasan }})</h5>
+
+    {% for ulasan in ulasan_list %}
+      <div class="border rounded-3 p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <strong>
+              <i class="bi bi-person-circle me-1"></i>
+              {{ ulasan.pengguna.username }}
+            </strong>
+            <div class="text-warning mt-1">
+              {% if ulasan.rating == 5 %}★★★★★
+              {% elif ulasan.rating == 4 %}★★★★☆
+              {% elif ulasan.rating == 3 %}★★★☆☆
+              {% elif ulasan.rating == 2 %}★★☆☆☆
+              {% else %}★☆☆☆☆
+              {% endif %}
+              <span class="text-muted small">({{ ulasan.rating }}/5)</span>
+            </div>
+          </div>
+          <small class="text-muted">
+            {{ ulasan.tanggal_dibuat|date:'d F Y, H:i' }}
+          </small>
+        </div>
+
+        <p class="mb-0 mt-3">{{ ulasan.komentar|linebreaksbr }}</p>
+      </div>
+    {% empty %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-chat-square-text fs-1"></i>
+        <p class="mt-2 mb-0">Belum ada ulasan untuk tempat wisata ini.</p>
+        <small>Jadilah pengunjung pertama yang memberikan ulasan!</small>
+      </div>
+    {% endfor %}
+  </div>
+
   <div class="mt-4">
     <a href="{% url 'wisata:daftar' %}" class="btn btn-outline-secondary rounded-pill px-4">
       <i class="bi bi-arrow-left me-2"></i>Kembali ke Daftar Wisata
@@ -111,3 +217,4 @@
   </div>
 </section>
 {% endblock %}
+
