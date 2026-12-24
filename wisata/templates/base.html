@@ -41,34 +41,58 @@
 
       <div class="collapse navbar-collapse" id="navUtama">
         {% with current=request.resolver_match.url_name %}
-        <ul class="navbar-nav mx-auto align-items-lg-center">
-          <li class="nav-item">
-            <a class="nav-link {% if current == 'home' %}active{% endif %}" href="{% url 'wisata:home' %}">
-              <i class="bi bi-house-door me-1 d-lg-none"></i>Beranda
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if current == 'daftar' or current == 'detail' or current == 'tambah' or current == 'edit' or current == 'hapus' %}active{% endif %}"
-               href="{% url 'wisata:daftar' %}">
-              <i class="bi bi-map me-1 d-lg-none"></i>Berita Wisata
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if current == 'galeri' or current == 'galeri_hapus' %}active{% endif %}" href="{% url 'wisata:galeri' %}">
-              <i class="bi bi-images me-1 d-lg-none"></i>Galeri
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if current == 'about' %}active{% endif %}" href="{% url 'wisata:about' %}">
-              <i class="bi bi-info-circle me-1 d-lg-none"></i>Tentang
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if current == 'kontak' %}active{% endif %}" href="{% url 'wisata:kontak' %}">
-              <i class="bi bi-envelope me-1 d-lg-none"></i>Kontak
-            </a>
-          </li>
-        </ul>
+<ul class="navbar-nav mx-auto align-items-lg-center">
+
+  <!-- BERANDA -->
+  <li class="nav-item">
+    <a class="nav-link {% if current == 'home' %}active{% endif %}"
+       href="{% url 'wisata:home' %}">
+      <i class="bi bi-house-door me-1 d-lg-none"></i>Beranda
+    </a>
+  </li>
+
+  <!-- BERITA WISATA -->
+  <li class="nav-item">
+    <a class="nav-link {% if current == 'daftar' or current == 'detail' or current == 'tambah' or current == 'edit' or current == 'hapus' %}active{% endif %}"
+       href="{% url 'wisata:daftar' %}">
+      <i class="bi bi-map me-1 d-lg-none"></i>Berita Wisata
+    </a>
+  </li>
+
+  <!-- BUDAYA & SEJARAH (BARU) -->
+  <li class="nav-item">
+    <a class="nav-link {% if current == 'budaya' %}active{% endif %}"
+       href="{% url 'wisata:budaya' %}">
+      <i class="bi bi-bank me-1 d-lg-none"></i>
+      Budaya & Sejarah
+    </a>
+  </li>
+
+  <!-- GALERI -->
+  <li class="nav-item">
+    <a class="nav-link {% if current == 'galeri' or current == 'galeri_hapus' %}active{% endif %}"
+       href="{% url 'wisata:galeri' %}">
+      <i class="bi bi-images me-1 d-lg-none"></i>Galeri
+    </a>
+  </li>
+
+  <!-- TENTANG -->
+  <li class="nav-item">
+    <a class="nav-link {% if current == 'about' %}active{% endif %}"
+       href="{% url 'wisata:about' %}">
+      <i class="bi bi-info-circle me-1 d-lg-none"></i>Tentang
+    </a>
+  </li>
+
+  <!-- KONTAK -->
+  <li class="nav-item">
+    <a class="nav-link {% if current == 'kontak' %}active{% endif %}"
+       href="{% url 'wisata:kontak' %}">
+      <i class="bi bi-envelope me-1 d-lg-none"></i>Kontak
+    </a>
+  </li>
+
+</ul>
         {% endwith %}
 
         <div class="d-flex align-items-center gap-2 navbar-kanan">
@@ -161,12 +185,33 @@
         <div class="col-6 col-lg-2">
           <h6 class="footer-judul">Jelajahi</h6>
           <ul class="footer-link list-unstyled">
-            <li><a href="{% url 'wisata:home' %}">Beranda</a></li>
-            <li><a href="{% url 'wisata:daftar' %}">Berita Wisata</a></li>
-            <li><a href="{% url 'wisata:galeri' %}">Galeri</a></li>
-            <li><a href="{% url 'wisata:cari' %}">Pencarian</a></li>
-          </ul>
-        </div>
+            
+<div class="col-6 col-lg-2">
+  <h6 class="footer-judul">Jelajahi</h6>
+
+  <ul class="footer-link list-unstyled">
+    <li>
+      <a href="{% url 'wisata:home' %}">Beranda</a>
+    </li>
+
+    <li>
+      <a href="{% url 'wisata:daftar' %}">Berita Wisata</a>
+    </li>
+
+    <!-- TAMBAHAN BARU -->
+    <li>
+      <a href="{% url 'wisata:budaya' %}">Budaya & Sejarah</a>
+    </li>
+
+    <li>
+      <a href="{% url 'wisata:galeri' %}">Galeri</a>
+    </li>
+
+    <li>
+      <a href="{% url 'wisata:cari' %}">Pencarian</a>
+    </li>
+  </ul>
+</div>
         <div class="col-6 col-lg-2">
           <h6 class="footer-judul">Informasi</h6>
           <ul class="footer-link list-unstyled">

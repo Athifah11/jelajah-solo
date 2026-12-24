@@ -62,8 +62,8 @@ TIM_PENGEMBANG = [
         'peran': 'UI/UX & Konten Wisata',
     },
     {
-        'nama': '[Nama Anggota 3]',
-        'nim': '[NIM Anggota 3]',
+        'nama': '[Qusnul Refalina]',
+        'nim': '[A710240071]',
         'peran': 'Database & Testing',
     },
 ]
@@ -100,6 +100,11 @@ def about(request):
         'kecamatan_info': KECAMATAN_INFO,
         'tim_pengembang': TIM_PENGEMBANG,
     })
+
+
+def budaya(request):
+    return render(request, 'budaya.html')
+
 
 
 # ---------------------------------------------------------------------------
