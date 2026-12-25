@@ -1,4 +1,3 @@
-
 """
 Form-form ModelForm dengan gaya Bootstrap 5.
 
@@ -169,11 +168,21 @@ class RegisterForm(BootstrapFormMixin, UserCreationForm):
             'email', 'password1', 'password2',
         )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].help_text = 'Boleh memakai spasi.'
+
+    def _get_validation_exclusions(self):
+        # Lewati aturan bawaan Django yang menolak spasi pada nama pengguna.
+        # Cek nama yang sudah dipakai tetap dilakukan oleh UserCreationForm.
+        exclude = super()._get_validation_exclusions()
+        exclude.add('username')
+        return exclude
+
     def clean_email(self):
         email = self.cleaned_data.get('email', '').strip().lower()
         if email and User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Email ini sudah terdaftar. Silakan gunakan email lain.')
-        return email
         return email
 
 

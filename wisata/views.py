@@ -48,7 +48,7 @@ KECAMATAN_INFO = [
     {
         'nama': 'Pasar Kliwon',
         'deskripsi': 'Kawasan pasar tradisional dan lokasi Keraton Surakarta Hadiningrat, '
-                     'pusat budaya Kesunyanan.',
+                     'pusat budaya Kasunanan.',
         'ikon': 'bi-shop',
     },
     {

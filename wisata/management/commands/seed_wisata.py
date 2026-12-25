@@ -65,7 +65,7 @@ WISATA_DATA = [
             'memadukan arsitektur Jawa klasik dengan pengaruh Eropa, memiliki pendopo '
             'agung, museum koleksi keris, gamelan, dan naskah kuno, serta taman asri. '
             'Pengunjung dapat mengikuti tur pemanduan untuk memahami sejarah dan '
-            'tata krama Kesunyanan Solo.'
+            'tata krama Kasunanan Solo.'
         ),
         'alamat': 'Jl. Kamandungan, Baluwarti, Kec. Pasar Kliwon, Kota Surakarta',
         'harga_tiket': 'Rp 15.000 (Domestik) / Rp 100.000 (Mancanegara)',
